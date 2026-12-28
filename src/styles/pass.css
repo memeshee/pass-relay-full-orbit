@@ -1,0 +1,14 @@
+/* Signature printed pass: original Quarry Weekender landscape and seam. */
+.pass { position: relative; isolation: isolate; }
+.pass-ga .pass-face { background-image: linear-gradient(135deg, rgba(255,255,255,0.035), transparent 42%); }
+.pass-vip .pass-face { background-image: linear-gradient(135deg, rgba(255,255,255,0.22), transparent 48%); }
+.pass-vip .pass-stub { background: var(--stock); }
+.pass-vip .pass-tier { color: var(--ink); }
+.pass .pass-event { text-wrap: balance; }
+.pass .pass-art { overflow: visible; }
+@media (max-width: 479px) {
+  .pass { grid-template-columns: minmax(0, 1fr) 92px; }
+  .pass .pass-face { padding: 12px; }
+  .pass .pass-footer { font-size: 0.55rem; }
+  .pass .pass-stub { padding: 12px 8px; }
+}

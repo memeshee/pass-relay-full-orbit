@@ -11,6 +11,8 @@ import { formatAmount } from '../domain/amount';
 import { Quote } from './Quote';
 import { Consent } from './Consent';
 import { Outcome } from './Outcome';
+import { Pass } from './Pass';
+import './../styles/pass.css';
 
 interface Loaded {
   manifest: NetworkManifest;
@@ -129,23 +131,7 @@ export function App() {
         <div className="counter-layout">
           <div className="pass-column">
             <p className="pass-kicker">{passLabel}</p>
-            <div className={`pass ${passTier === 'VIP' ? 'pass-vip' : 'pass-ga'}`} role="img" aria-label={`${passLabel}: ${passSeat}, fictional Quarry Weekender pass, no venue admission`}>
-              <div className="pass-face">
-                <p className="pass-event">QUARRY / WEEKENDER</p>
-                <svg className="pass-art" viewBox="0 0 360 120" aria-hidden="true">
-                  <path d="M0 104 L0 92 H28 V78 H54 V86 H78 V62 H98 V72 H122 V54 H142 V70 H172 V88 H360 V120 H0 Z" fill="currentColor" opacity="0.9" />
-                  <path d="M0 112 L52 104 H88 V112 H134 L164 86 H192 L218 98 H360 V120 H0 Z" fill="#C6462C" />
-                  <circle cx="272" cy="42" r="19" fill="#C6462C" />
-                  <path d="M190 120 L300 34" stroke="currentColor" strokeWidth="2.5" strokeDasharray="1 0" opacity="0.65" />
-                </svg>
-                <p className="pass-footer">Fictional event · No venue admission</p>
-              </div>
-              <div className="pass-stub">
-                <span className="pass-tier">{passTier}</span>
-                <span className="pass-seat">{passSeat}</span>
-                <span className="pass-demo">Demo pass</span>
-              </div>
-            </div>
+            <Pass tier={passTier} label={passLabel} />
             <p className="custody-line">{passTier === 'VIP' ? 'VIP-01 is now held by your test account.' : 'GA-01 is still held by your test account.'} <span>No spare passes · Testnet example</span></p>
             <details className="involved">
               <summary>Who is involved?</summary>
