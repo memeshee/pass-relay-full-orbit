@@ -12,12 +12,15 @@ import { Quote } from './Quote';
 import { Consent } from './Consent';
 import { Outcome } from './Outcome';
 import { Pass } from './Pass';
+import { Join, HostSeparate, type LoadedForHandoff } from './Join';
 import './../styles/pass.css';
 import './../styles/checkout.css';
 
 interface Loaded {
   manifest: NetworkManifest;
   session: Session;
+  server: rpc.Server;
+  specs: Specs;
   baseReserve: number;
   protocol: number;
 }
@@ -47,7 +50,7 @@ async function boot(): Promise<Loaded> {
   const specs: Specs = { office, relay, registry, desk, sac: sacClient.spec };
   const backend = new LiveBackend(server, manifest, specs);
   const session = new Session(backend, snapshot.baseReserve, { profile: 0, buyerPresent: true });
-  return { manifest, session, baseReserve: snapshot.baseReserve, protocol: snapshot.protocolVersion };
+  return { manifest, session, server, specs, baseReserve: snapshot.baseReserve, protocol: snapshot.protocolVersion };
 }
 
 export function App() {
@@ -56,6 +59,13 @@ export function App() {
   const [snapshot, setSnapshot] = useState<SessionSnapshot | null>(null);
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [hash, setHash] = useState(() => window.location.hash || '#upgrade');
+
+  useEffect(() => {
+    const onHash = () => setHash(window.location.hash || '#upgrade');
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
 
   useEffect(() => {
     if (!loaded || !snapshot?.endLedger) return;
@@ -121,6 +131,18 @@ export function App() {
     );
   }
 
+  if (hash === '#host' || hash.startsWith('#join/')) {
+    const handoff: LoadedForHandoff = { manifest: loaded.manifest, specs: loaded.specs, server: loaded.server, baseReserve: loaded.baseReserve };
+    return (
+      <div className="app-frame">
+        <header className="site-header"><Brand /><div className="header-right"><span className="testnet-badge">Testnet · no real money</span><a className="compare-link" href="#upgrade">One-tab example</a></div></header>
+        <main className="shell">
+          {hash === '#host' ? <HostSeparate loaded={handoff} /> : <Join role={hash === '#join/seller' ? 'seller' : 'buyer'} loaded={handoff} />}
+        </main>
+      </div>
+    );
+  }
+
   const { session } = loaded;
   const phase = snapshot.phase;
   const q = snapshot.quote.quote;
@@ -140,7 +162,7 @@ export function App() {
           <div className="pass-column">
             <p className="pass-kicker">{passLabel}</p>
             <Pass tier={passTier} label={passLabel} />
-            <p className="custody-line">{passTier === 'VIP' ? 'VIP-01 is now held by your test account.' : 'GA-01 is still held by your test account.'} <span>No spare passes · Testnet example</span></p>
+            <p className="custody-line">{passTier === 'VIP' ? 'VIP-01 is now held by your test account.' : 'GA-01 is still held by your test account.'} <span>No spare passes · Testnet example · <a href="#host">Use three browsers</a></span></p>
             <details className="involved">
               <summary>Who is involved?</summary>
               <p>A waiting buyer wants your GA. You hold GA and want VIP. A VIP holder is leaving and wants cash only. The fictional issuer, Office, checks the original passes.</p>
