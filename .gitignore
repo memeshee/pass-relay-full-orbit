@@ -1,0 +1,16 @@
+.env
+.env.*
+!.env.example
+node_modules/
+target/
+.stellar/
+dist/
+.runs/
+.out/
+.vercel/
+playwright-report/
+test-results/
+*.log
+.DS_Store
+*.key
+*.pem

@@ -1,0 +1,36 @@
+:root {
+  --canvas: #F5F2EA;
+  --stock: #FFFEF9;
+  --ink: #122825;
+  --muted: #455E58;
+  --rule: #CBCBC0;
+  --outline: #677B75;
+  --ga: #0C5044;
+  --ga-ink: #FFFEF9;
+  --vip: #FFD35B;
+  --vip-ink: #122825;
+  --clay: #C6462C;
+  --error: #982C1D;
+  --warning: #774300;
+  --success: #07593F;
+  --hover: #25453F;
+  --pressed: #071714;
+  --focus: #1B51B3;
+  --font-display: 'Barlow Condensed', 'Arial Narrow', Arial, sans-serif;
+  --font-reading: 'Public Sans Variable', 'Public Sans', Arial, sans-serif;
+  --font-evidence: 'IBM Plex Mono', monospace;
+  --step-1: 4px;
+  --step-2: 8px;
+  --step-3: 12px;
+  --step-4: 16px;
+  --step-6: 24px;
+  --step-8: 32px;
+  --step-12: 48px;
+  --step-16: 64px;
+  --radius-sm: 4px;
+  --radius-ticket: 3px;
+  --shadow-ticket: 0 3px 0 var(--ink);
+  --motion-fast: 120ms;
+  --motion-open: 180ms;
+  --motion-ticket: 240ms;
+}

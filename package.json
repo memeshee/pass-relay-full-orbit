@@ -1,0 +1,50 @@
+{
+  "name": "pass-relay-full-orbit",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sell my general admission pass only if I get the VIP pass in the same exchange.",
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "pnpm@11.29.1",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build": "tsc --noEmit && vite build && tsx scripts/revision.ts",
+    "demo": "pnpm run build && vite preview --host 127.0.0.1 --port 4173 --strictPort",
+    "deploy:testnet": "tsx scripts/deploy.ts",
+    "spike": "tsx scripts/spike.ts",
+    "cases": "tsx scripts/cases.ts",
+    "verify:proof": "tsx scripts/verify.ts",
+    "stage": "tsx scripts/stage.ts",
+    "ship": "tsx scripts/ship.ts",
+    "check:live": "tsx scripts/check-live.ts",
+    "browser:run": "tsx scripts/browser-run.ts",
+    "live:test": "tsx scripts/browser-run.ts --live-spec",
+    "guard": "tsx scripts/check-boundary.ts",
+    "candidate": "tsx scripts/candidate.ts",
+    "public:check": "tsx scripts/public-check.ts"
+  },
+  "dependencies": {
+    "@fontsource-variable/public-sans": "6.0.1",
+    "@fontsource/barlow-condensed": "6.0.1",
+    "@fontsource/ibm-plex-mono": "6.0.1",
+    "@stellar/stellar-sdk": "17.4.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.1",
+    "@types/node": "24.10.1",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.4.0",
+    "tsx": "4.23.16",
+    "typescript": "5.9.3",
+    "vite": "8.4.6",
+    "vitest": "5.1.2"
+  }
+}
