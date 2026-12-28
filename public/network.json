@@ -5,76 +5,92 @@
   "rpcUrl": "https://soroban-testnet.stellar.org",
   "horizonUrl": "https://horizon-testnet.stellar.org",
   "protocol": 30,
-  "createdAt": "2026-12-28T14:41:27.953Z",
-  "createdLedger": 6489036,
-  "deployerPublicKey": "GDMVLYE447U3MEIW6MOPNJEICX3ZQBXTEWDFCL7UJUITP6NFZ5XYCN4K",
-  "sourceRevision": "b60f82b",
+  "createdAt": "2026-12-28T14:54:15.541Z",
+  "createdLedger": 6489185,
+  "deployerPublicKey": "GATOUKLYECCWGUB2RAJO6SKGDFHJAOV4MYQVG7RC2TJVYVTWCUF76X3X",
+  "sourceRevision": "6312359b1c9b195c8c6666c538396b97b33aae35",
   "registry": {
-    "id": "CDVLI2OPXDJ23G6DOTVY6J7O5GUVMJAGOVGDG6DT6Z7PDU4QWBJVYBBZ",
+    "id": "CCVKFN5YUBOZR72OEYHXAEKU56HNIQCX74N2K3IHVUUNDOPO5LOPI6TF",
     "wasmSha256": "85e001a34f3f0acc8f93007a2e8945b26bedb5f19d0b3662b782ed9cb350acac",
     "sourceTag": "v0.1.0_contracts_ticket_registry_ticket-registry_cli27.0.0",
     "sourceCommit": "b3b70e9232c389edae47fe9b4f2abc15086f1f2b",
     "license": "MIT"
   },
   "office": {
-    "id": "CCEHQZDL6D373LGG47FG33QHIBXESIENPK5GXED5KDHDZHJ3BIUZKIZR",
+    "id": "CAIJI6PKML2BYUXNV66CH43WP5QBXK3H4NUCUDDZWKBYXEJQSBKRD7FH",
     "wasmSha256": "9dded9ddd45ba93bed9425fbf2c8ca88c1d38878d9c3021b9c57acda5c3e3f42"
   },
   "relay": {
-    "id": "CDMMJR4VDGT7HDOTW4MGNLYPM62WOL74MZI7CP2SXKBBREN2CJJEOGR7",
+    "id": "CDQ7GT74S5H6TKNALSYRI4FGIA7EK7W6DGNGE3RZJMMASXV274EDSVZ4",
     "wasmSha256": "37fe2aa0f91c984c02bb1cdddf363767efc64e8d26ab4382f2d0237a58640496"
+  },
+  "desk": {
+    "id": "CDGG5L4U2DJBBIVN6CMK3MUZDJ2YM6LBN7HIZYJQ4YDAQ3AUYLWHFOPG",
+    "wasmSha256": "a41bf4bd4d0af9f5f5d038014dd4ab439e8ea92524135010a182666b0f91937d"
   },
   "asset": {
     "id": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
     "kind": "native-sac"
   },
   "configs": {
-    "officeRegistry": "CDVLI2OPXDJ23G6DOTVY6J7O5GUVMJAGOVGDG6DT6Z7PDU4QWBJVYBBZ",
-    "relayOffice": "CCEHQZDL6D373LGG47FG33QHIBXESIENPK5GXED5KDHDZHJ3BIUZKIZR",
-    "relayRegistry": "CDVLI2OPXDJ23G6DOTVY6J7O5GUVMJAGOVGDG6DT6Z7PDU4QWBJVYBBZ",
+    "officeRegistry": "CCVKFN5YUBOZR72OEYHXAEKU56HNIQCX74N2K3IHVUUNDOPO5LOPI6TF",
+    "relayOffice": "CAIJI6PKML2BYUXNV66CH43WP5QBXK3H4NUCUDDZWKBYXEJQSBKRD7FH",
+    "relayRegistry": "CCVKFN5YUBOZR72OEYHXAEKU56HNIQCX74N2K3IHVUUNDOPO5LOPI6TF",
     "relayAsset": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"
   },
   "steps": [
     {
       "name": "upload:office",
-      "hash": "8e52ca7db5895a9fc0ade395b9be597d0cbb6c6a8370989b3c7924edf8d91b63",
-      "ledger": 6489039,
+      "hash": "cf8dae7324596d9d1364378a6aeb7512a93fdc8a8e5c18b5173c99b37b102959",
+      "ledger": 6489187,
       "feeCharged": "0"
     },
     {
       "name": "deploy:office",
-      "hash": "ef15eec1142dd225c47d26f62c40ceedc11c13d9a4ef86406eed0f1b6bab22ad",
-      "ledger": 6489040,
+      "hash": "1adc5e65999158b43c149fcdc612dc4c4a2473652d6aa7ebf8bb628760d864ab",
+      "ledger": 6489188,
       "feeCharged": "0"
     },
     {
       "name": "upload:registry",
-      "hash": "60464ab97e62b39b7747ded883b16977467a51b8e6489689235effe7b9fddffc",
-      "ledger": 6489041,
+      "hash": "a01ab7f1a43654449c2ad2d511e676759c11446da8ec45cf24c7666f9749e286",
+      "ledger": 6489189,
       "feeCharged": "0"
     },
     {
       "name": "deploy:registry",
-      "hash": "635dfac97672564f177f3c7b03eeadf5a0ddb6c5f2320bcf7a037450c6945361",
-      "ledger": 6489042,
+      "hash": "63487a398894e3d3258b4fe3ed9d0f7573022e42a3324f73c75a8d68ee1877e6",
+      "ledger": 6489190,
       "feeCharged": "0"
     },
     {
       "name": "office:bind",
-      "hash": "72e003d7e7e89fa28c72a384f87f95acd5d34eec92701af6c935d59eb493c58d",
-      "ledger": 6489043,
+      "hash": "9fba14d8ae64076d893a70988a6cd1783517e95dc1c4b817f32b6d55e13dfcac",
+      "ledger": 6489192,
       "feeCharged": "0"
     },
     {
       "name": "upload:relay",
-      "hash": "c8d4836a4e2c61deb63128cc196864b40efa6ef3a9b77de8cfabe2a944ae69aa",
-      "ledger": 6489044,
+      "hash": "2cd0a8a649039b9201421d023210290e3818dcf9916cbcb1028f02a4fee0c7a8",
+      "ledger": 6489194,
       "feeCharged": "0"
     },
     {
       "name": "deploy:relay",
-      "hash": "5b845779146614ffb81ce832739ca18f7a6d479dfd5816589fbab22efac0559f",
-      "ledger": 6489045,
+      "hash": "216aa43f87a7423df9effc9d628033914051cd05fa9bf5677780fac344ab0627",
+      "ledger": 6489195,
+      "feeCharged": "0"
+    },
+    {
+      "name": "upload:desk",
+      "hash": "dd7e8a997a0e038a951ea4812058361806e55108701363c77f4207cbb75ea694",
+      "ledger": 6489197,
+      "feeCharged": "0"
+    },
+    {
+      "name": "deploy:desk",
+      "hash": "a9603b00f1078aae8ea82b419054c3a5ec438cec987b7063cd05b6bc09b6e060",
+      "ledger": 6489198,
       "feeCharged": "0"
     }
   ]

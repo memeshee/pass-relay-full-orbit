@@ -1,6 +1,6 @@
 import { Address, Asset, contract, hash, Networks, rpc, TransactionBuilder } from '@stellar/stellar-sdk';
 import { buildInvokeOperation, bytesToHex, decodeResult, loadSpec, type Spec } from './codec';
-import { assertNetwork, TESTNET, type NetworkSnapshot } from './network';
+import { assertNetwork, getAccountWithRetry, TESTNET, type NetworkSnapshot } from './network';
 
 export interface NetworkManifest {
   version: 1;
@@ -76,7 +76,7 @@ export async function readContract<T>(
   args: Record<string, unknown>,
   readerAddress: string,
 ): Promise<ViewResult<T>> {
-  const account = await server.getAccount(readerAddress);
+  const account = await getAccountWithRetry(server, readerAddress);
   const op = buildInvokeOperation(spec, contractId, method, args);
   const tx = new TransactionBuilder(account, {
     fee: '100',

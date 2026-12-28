@@ -108,3 +108,21 @@ export function assertAllowedUrl(value: string, allowed: readonly string[]): URL
   }
   return url;
 }
+
+/** RPC account lookups can briefly lag after a ledger close; retry reads only. */
+export async function getAccountWithRetry(
+  server: rpc.Server,
+  address: string,
+  attempts = 5,
+): Promise<Awaited<ReturnType<rpc.Server['getAccount']>>> {
+  let lastError: unknown;
+  for (let i = 0; i < attempts; i += 1) {
+    try {
+      return await server.getAccount(address);
+    } catch (error) {
+      lastError = error;
+      if (i < attempts - 1) await new Promise((resolve) => setTimeout(resolve, 250 * (i + 1)));
+    }
+  }
+  throw lastError;
+}

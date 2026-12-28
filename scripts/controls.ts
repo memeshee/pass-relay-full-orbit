@@ -77,8 +77,9 @@ async function main(): Promise<void> {
   // 01: buy-first with only the 60 extra budget cannot pay the full 100 VIP sale.
   {
     const { actors, issued } = await fresh(0, 40n * BASE, 60n * BASE);
+    const endLedger = await end();
     try {
-      await prepareControl(server, manifest, specs, 'sell_vip', issued, actors, await end());
+      await prepareControl(server, manifest, specs, 'sell_vip', issued, actors, endLedger);
       observations['01'] = { expected: 'simulated rejection', outcome: 'unexpected-success' };
     } catch (error) {
       observations['01'] = { expected: 'simulated rejection', outcome: 'simulated-rejection', error: (error as Error).message.slice(0, 200), state: await state(server, manifest, specs, issued) };
@@ -88,11 +89,12 @@ async function main(): Promise<void> {
   // 02: sell GA first, then use those proceeds to pay the full VIP price.
   {
     const { actors, issued } = await fresh(0, 40n * BASE, 60n * BASE);
-    const ga = await prepareControl(server, manifest, specs, 'sell_ga', issued, actors, await end());
+    const endLedger = await end();
+    const ga = await prepareControl(server, manifest, specs, 'sell_ga', issued, actors, endLedger);
     const gaResult = await sendControl(server, ga);
     if (gaResult.poll.status !== 'SUCCESS') throw new Error(`02 sell_ga ${gaResult.poll.status}`);
     const middle = await state(server, manifest, specs, issued);
-    const vip = await prepareControl(server, manifest, specs, 'sell_vip', issued, actors, await end());
+    const vip = await prepareControl(server, manifest, specs, 'sell_vip', issued, actors, endLedger);
     const vipResult = await sendControl(server, vip);
     if (vipResult.poll.status !== 'SUCCESS') throw new Error(`02 sell_vip ${vipResult.poll.status}`);
     const final = await state(server, manifest, specs, issued);
@@ -103,14 +105,15 @@ async function main(): Promise<void> {
   // 03: reserve VIP first, sell GA, then buy the held VIP.
   {
     const { actors, issued } = await fresh(0, 40n * BASE, 60n * BASE);
-    const reserve = await prepareControl(server, manifest, specs, 'reserve', issued, actors, await end());
+    const endLedger = await end();
+    const reserve = await prepareControl(server, manifest, specs, 'reserve', issued, actors, endLedger);
     const reserveResult = await sendControl(server, reserve);
     if (reserveResult.poll.status !== 'SUCCESS') throw new Error(`03 reserve ${reserveResult.poll.status}`);
-    const ga = await prepareControl(server, manifest, specs, 'sell_ga', issued, actors, await end());
+    const ga = await prepareControl(server, manifest, specs, 'sell_ga', issued, actors, endLedger);
     const gaResult = await sendControl(server, ga);
     if (gaResult.poll.status !== 'SUCCESS') throw new Error(`03 sell_ga ${gaResult.poll.status}`);
     const heldMiddle = await state(server, manifest, specs, issued);
-    const buy = await prepareControl(server, manifest, specs, 'buy_held', issued, actors, await end());
+    const buy = await prepareControl(server, manifest, specs, 'buy_held', issued, actors, endLedger);
     const buyResult = await sendControl(server, buy);
     if (buyResult.poll.status !== 'SUCCESS') throw new Error(`03 buy_held ${buyResult.poll.status}`);
     const final = await state(server, manifest, specs, issued);
@@ -121,10 +124,11 @@ async function main(): Promise<void> {
   // 05: sell GA first, then seller withdraws VIP; GA buyer keeps GA, upgrader has neither pass.
   {
     const { actors, issued } = await fresh(0, 40n * BASE, 60n * BASE);
-    const ga = await prepareControl(server, manifest, specs, 'sell_ga', issued, actors, await end());
+    const endLedger = await end();
+    const ga = await prepareControl(server, manifest, specs, 'sell_ga', issued, actors, endLedger);
     const gaResult = await sendControl(server, ga);
     if (gaResult.poll.status !== 'SUCCESS') throw new Error(`05 sell_ga ${gaResult.poll.status}`);
-    const withdraw = await prepareWithdraw(server, manifest, specs, issued, actors, await end());
+    const withdraw = await prepareWithdraw(server, manifest, specs, issued, actors, endLedger);
     const wr = await submitOnce(server, withdraw);
     const wp = await pollTransaction(server, wr.hash, { timeoutMs: 60_000 });
     if (wp.status !== 'SUCCESS') throw new Error(`05 withdraw ${wp.status}`);
@@ -136,21 +140,22 @@ async function main(): Promise<void> {
   // 06: reserve blocks seller withdrawal, then the two independent sales complete.
   {
     const { actors, issued } = await fresh(0, 40n * BASE, 60n * BASE);
-    const reserve = await prepareControl(server, manifest, specs, 'reserve', issued, actors, await end());
+    const endLedger = await end();
+    const reserve = await prepareControl(server, manifest, specs, 'reserve', issued, actors, endLedger);
     const rr = await sendControl(server, reserve);
     if (rr.poll.status !== 'SUCCESS') throw new Error(`06 reserve ${rr.poll.status}`);
-    const ga = await prepareControl(server, manifest, specs, 'sell_ga', issued, actors, await end());
+    const ga = await prepareControl(server, manifest, specs, 'sell_ga', issued, actors, endLedger);
     const gr = await sendControl(server, ga);
     if (gr.poll.status !== 'SUCCESS') throw new Error(`06 sell_ga ${gr.poll.status}`);
     let blocked: { outcome: string; error: string };
     try {
-      await prepareWithdraw(server, manifest, specs, issued, actors, await end());
+      await prepareWithdraw(server, manifest, specs, issued, actors, endLedger);
       blocked = { outcome: 'unexpected-success', error: '' };
     } catch (error) {
       blocked = { outcome: 'simulated-rejection', error: (error as Error).message.slice(0, 200) };
     }
     if (blocked.outcome !== 'simulated-rejection') throw new Error('06 seller withdrawal was not blocked by the hold.');
-    const buy = await prepareControl(server, manifest, specs, 'buy_held', issued, actors, await end());
+    const buy = await prepareControl(server, manifest, specs, 'buy_held', issued, actors, endLedger);
     const br = await sendControl(server, buy);
     if (br.poll.status !== 'SUCCESS') throw new Error(`06 buy_held ${br.poll.status}`);
     const final = await state(server, manifest, specs, issued);
@@ -161,7 +166,8 @@ async function main(): Promise<void> {
   // 25: a reciprocal seller makes a direct swap the simpler winning alternative.
   {
     const { actors, issued } = await fresh(0, 40n * BASE, 60n * BASE);
-    const swap = await prepareControl(server, manifest, specs, 'swap', issued, actors, await end());
+    const endLedger = await end();
+    const swap = await prepareControl(server, manifest, specs, 'swap', issued, actors, endLedger);
     const sr = await sendControl(server, swap);
     if (sr.poll.status !== 'SUCCESS') throw new Error(`25 swap ${sr.poll.status}`);
     const final = await state(server, manifest, specs, issued);
