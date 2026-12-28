@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "network": "testnet",
+  "passphrase": "Test SDF Network ; September 2015",
+  "rpcUrl": "https://soroban-testnet.stellar.org",
+  "horizonUrl": "https://horizon-testnet.stellar.org",
+  "protocol": 30,
+  "createdAt": "2026-12-28T14:41:27.953Z",
+  "createdLedger": 6489036,
+  "deployerPublicKey": "GDMVLYE447U3MEIW6MOPNJEICX3ZQBXTEWDFCL7UJUITP6NFZ5XYCN4K",
+  "sourceRevision": "b60f82b",
+  "registry": {
+    "id": "CDVLI2OPXDJ23G6DOTVY6J7O5GUVMJAGOVGDG6DT6Z7PDU4QWBJVYBBZ",
+    "wasmSha256": "85e001a34f3f0acc8f93007a2e8945b26bedb5f19d0b3662b782ed9cb350acac",
+    "sourceTag": "v0.1.0_contracts_ticket_registry_ticket-registry_cli27.0.0",
+    "sourceCommit": "b3b70e9232c389edae47fe9b4f2abc15086f1f2b",
+    "license": "MIT"
+  },
+  "office": {
+    "id": "CCEHQZDL6D373LGG47FG33QHIBXESIENPK5GXED5KDHDZHJ3BIUZKIZR",
+    "wasmSha256": "9dded9ddd45ba93bed9425fbf2c8ca88c1d38878d9c3021b9c57acda5c3e3f42"
+  },
+  "relay": {
+    "id": "CDMMJR4VDGT7HDOTW4MGNLYPM62WOL74MZI7CP2SXKBBREN2CJJEOGR7",
+    "wasmSha256": "37fe2aa0f91c984c02bb1cdddf363767efc64e8d26ab4382f2d0237a58640496"
+  },
+  "asset": {
+    "id": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+    "kind": "native-sac"
+  },
+  "configs": {
+    "officeRegistry": "CDVLI2OPXDJ23G6DOTVY6J7O5GUVMJAGOVGDG6DT6Z7PDU4QWBJVYBBZ",
+    "relayOffice": "CCEHQZDL6D373LGG47FG33QHIBXESIENPK5GXED5KDHDZHJ3BIUZKIZR",
+    "relayRegistry": "CDVLI2OPXDJ23G6DOTVY6J7O5GUVMJAGOVGDG6DT6Z7PDU4QWBJVYBBZ",
+    "relayAsset": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"
+  },
+  "steps": [
+    {
+      "name": "upload:office",
+      "hash": "8e52ca7db5895a9fc0ade395b9be597d0cbb6c6a8370989b3c7924edf8d91b63",
+      "ledger": 6489039,
+      "feeCharged": "0"
+    },
+    {
+      "name": "deploy:office",
+      "hash": "ef15eec1142dd225c47d26f62c40ceedc11c13d9a4ef86406eed0f1b6bab22ad",
+      "ledger": 6489040,
+      "feeCharged": "0"
+    },
+    {
+      "name": "upload:registry",
+      "hash": "60464ab97e62b39b7747ded883b16977467a51b8e6489689235effe7b9fddffc",
+      "ledger": 6489041,
+      "feeCharged": "0"
+    },
+    {
+      "name": "deploy:registry",
+      "hash": "635dfac97672564f177f3c7b03eeadf5a0ddb6c5f2320bcf7a037450c6945361",
+      "ledger": 6489042,
+      "feeCharged": "0"
+    },
+    {
+      "name": "office:bind",
+      "hash": "72e003d7e7e89fa28c72a384f87f95acd5d34eec92701af6c935d59eb493c58d",
+      "ledger": 6489043,
+      "feeCharged": "0"
+    },
+    {
+      "name": "upload:relay",
+      "hash": "c8d4836a4e2c61deb63128cc196864b40efa6ef3a9b77de8cfabe2a944ae69aa",
+      "ledger": 6489044,
+      "feeCharged": "0"
+    },
+    {
+      "name": "deploy:relay",
+      "hash": "5b845779146614ffb81ce832739ca18f7a6d479dfd5816589fbab22efac0559f",
+      "ledger": 6489045,
+      "feeCharged": "0"
+    }
+  ]
+}
