@@ -91,7 +91,7 @@ function asBytes(value: unknown): Uint8Array {
 }
 
 /** Fresh read-only lookup of an issued fictional case by its public event number. */
-export async function lookupLiveCase(event: string): Promise<LiveCaseHit | null> {
+async function lookupLiveCaseOnce(event: string): Promise<LiveCaseHit | null> {
   const parsed = parseCaseEvent(event);
   if (!parsed) throw new Error('A case link needs a canonical unsigned event number.');
   const response = await fetch('/network.json', { headers: { Accept: 'application/json' } });
@@ -121,4 +121,18 @@ export async function lookupLiveCase(event: string): Promise<LiveCaseHit | null>
   const backend = new LiveBackend(server, manifest, { office, relay, registry, sac: sac.spec });
   const state = await backend.readState(issued);
   return { manifest, issued, state };
+}
+
+/** Retry the read-only live lookup; transient RPC/Horizon fetch failures must not become a verdict. */
+export async function lookupLiveCase(event: string): Promise<LiveCaseHit | null> {
+  let lastError: unknown;
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    try {
+      return await lookupLiveCaseOnce(event);
+    } catch (error) {
+      lastError = error;
+      if (attempt < 2) await new Promise((resolve) => setTimeout(resolve, 1_000 * (attempt + 1)));
+    }
+  }
+  throw lastError;
 }

@@ -1,18 +1,10 @@
 import { expect, test } from '@playwright/test';
+import { openUpgrade } from './helpers';
 
 test.setTimeout(180_000);
 
 test('automated first-use path: price first, then refusal and fee detail', async ({ page }) => {
-  let ready = false;
-  for (let attempt = 0; attempt < 3 && !ready; attempt += 1) {
-    await page.goto('/#upgrade', { waitUntil: 'networkidle', timeout: 60_000 });
-    const heading = page.getByRole('heading', { name: 'Move up to VIP' });
-    const failed = page.getByRole('heading', { name: 'We couldn’t open a new case.' });
-    await Promise.race([heading.waitFor({ timeout: 60_000 }), failed.waitFor({ timeout: 60_000 })]);
-    ready = await heading.isVisible();
-    if (!ready) await page.waitForTimeout(2_000);
-  }
-  expect(ready).toBe(true);
+  await openUpgrade(page);
   // Above the fold, before opening the editor: the three answers a first-time user needs.
   await expect(page.locator('.price-lines .total')).toContainText('60');
   await expect(page.locator('.promise')).toContainText('only if VIP becomes yours');

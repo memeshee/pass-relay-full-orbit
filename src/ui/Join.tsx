@@ -147,13 +147,24 @@ export function Join({ role, loaded }: { role: HandoffRole; loaded: LoadedForHan
             <div><dt>Royalties</dt><dd>{deal.royalty / 100}% seller-side on each sale</dd></div>
             <div><dt>Approval expires</dt><dd>Ledger {deal.end} (inclusive)</dd></div>
           </dl>
-          <div className="button-row">
-            <button type="button" className="primary-button" onClick={() => void approve()} disabled={busy}>{busy ? 'Signing…' : `Approve as ${role === 'buyer' ? 'GA buyer' : 'VIP seller'}`}</button>
-            <button type="button" className="text-button danger" onClick={decline} disabled={busy}>Decline without signing</button>
-            {role === 'seller' && <button type="button" className="text-button danger" onClick={() => void withdraw()} disabled={busy}>Withdraw VIP offer</button>}
-          </div>
-          <p className="fine-print">A buyer cannot recall an issued approval. A seller withdrawal is effective only when confirmed on Testnet; the exchange may finish first. This is fictional Testnet admission, not a real venue ticket.</p>
-          {approval && <p className="fine-print">Approval file ready: relay-approval-{role}.json. Delete it after the host confirms the result.</p>}
+          {approval ? (
+            <div className="signed-status" role="status">
+              <h3>Signed approval exported</h3>
+              <p>You signed as the {role === 'buyer' ? 'GA buyer' : 'VIP seller'}. Your approval file is ready and remains usable until ledger {deal.end} or earlier on-chain closure. {role === 'buyer' ? 'A buyer cannot recall an issued approval.' : 'As seller, you can still submit a genuine on-chain withdrawal from this tab; whichever transaction lands first controls.'}</p>
+              <div className="button-row">
+                {role === 'seller' && <button type="button" className="text-button danger" onClick={() => void withdraw()} disabled={busy}>Withdraw VIP offer</button>}
+                <a className="secondary-link" href={`#case/${deal.event}`} target="_blank" rel="noreferrer">Open public case in a new tab</a>
+              </div>
+              <p className="fine-print">Approval file: relay-approval-{role}.json. Delete it after the host confirms the result. Reopening or declining this form does not revoke an exported signature.</p>
+            </div>
+          ) : (
+            <div className="button-row">
+              <button type="button" className="primary-button" onClick={() => void approve()} disabled={busy}>{busy ? 'Signing…' : `Approve as ${role === 'buyer' ? 'GA buyer' : 'VIP seller'}`}</button>
+              <button type="button" className="text-button danger" onClick={decline} disabled={busy}>Decline without signing</button>
+              {role === 'seller' && <button type="button" className="text-button danger" onClick={() => void withdraw()} disabled={busy}>Withdraw VIP offer</button>}
+            </div>
+          )}
+          <p className="fine-print">This is fictional Testnet admission, not a real venue ticket. The host cannot sign for your role; your temporary private key stays in this tab.</p>
           {withdrawHash && <p className="hash-line">Withdrawal confirmed: <a href={`https://stellar.expert/explorer/testnet/tx/${withdrawHash}`} target="_blank" rel="noreferrer">view transaction</a></p>}
         </div>
       )}
@@ -174,6 +185,8 @@ export function HostSeparate({ loaded }: { loaded: LoadedForHandoff }) {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [hash, setHash] = useState<string | null>(null);
+  const [consent, setConsent] = useState(false);
+  const [endLedger, setEndLedger] = useState<number | null>(null);
 
   async function createCase() {
     setBusy(true);
@@ -183,7 +196,9 @@ export function HostSeparate({ loaded }: { loaded: LoadedForHandoff }) {
     try {
       const made = await createExternalCase(loaded.server, loaded.manifest, loaded.specs, profile, buyerAddress.trim(), sellerAddress.trim(), loaded.baseReserve);
       setHostCase(made);
-      setStatus('Two original passes issued to the separate accounts. Prepare the requests next.');
+      setConsent(false);
+      setEndLedger((await loaded.server.getLatestLedger()).sequence + 120);
+      setStatus('Two original passes issued to the separate accounts. Review the exact host terms, explicitly approve as upgrader, then prepare requests.');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not create the separate case.');
     } finally {
@@ -196,8 +211,9 @@ export function HostSeparate({ loaded }: { loaded: LoadedForHandoff }) {
     setBusy(true);
     setError(null);
     try {
-      const endLedger = (await loaded.server.getLatestLedger()).sequence + 120;
-      const ready = await prepareHostSettlement(loaded.server, loaded.manifest, loaded.specs, hostCase, endLedger);
+      const deadline = endLedger ?? (await loaded.server.getLatestLedger()).sequence + 120;
+      if (deadline <= (await loaded.server.getLatestLedger()).sequence) throw new HandoffError('The request window expired. Start a fresh separate case.');
+      const ready = await prepareHostSettlement(loaded.server, loaded.manifest, loaded.specs, hostCase, deadline);
       setPrepared(ready);
       setStatus('Requests prepared. Download each JSON file and send it privately to the matching guest.');
     } catch (err) {
@@ -233,7 +249,7 @@ export function HostSeparate({ loaded }: { loaded: LoadedForHandoff }) {
   }
 
   function reset() {
-    setHostCase(null); setPrepared(null); setBuyerApproval(''); setSellerApproval(''); setHash(null); setError(null); setStatus('Paste fresh guest addresses to start another separate case.');
+    setHostCase(null); setPrepared(null); setBuyerApproval(''); setSellerApproval(''); setHash(null); setError(null); setConsent(false); setEndLedger(null); setStatus('Paste fresh guest addresses to start another separate case.');
   }
 
   return (
@@ -245,14 +261,32 @@ export function HostSeparate({ loaded }: { loaded: LoadedForHandoff }) {
         <>
           <div className="field"><label htmlFor="buyer-address">Buyer’s public address (G…)</label><input id="buyer-address" value={buyerAddress} onChange={(e) => setBuyerAddress(e.target.value)} autoComplete="off" spellCheck={false} /></div>
           <div className="field"><label htmlFor="seller-address">Seller’s public address (G…)</label><input id="seller-address" value={sellerAddress} onChange={(e) => setSellerAddress(e.target.value)} autoComplete="off" spellCheck={false} /></div>
-          <div className="field"><label htmlFor="host-profile">Offer profile</label><select id="host-profile" value={profile} onChange={(e) => setProfile(Number(e.target.value))}>{PROFILES.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}</select></div>
+          <div className="field"><label htmlFor="host-profile">Offer profile</label><select id="host-profile" value={profile} onChange={(e) => setProfile(Number(e.target.value))}>{PROFILES.filter((item) => item.id <= 2).map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}</select></div>
           <button type="button" className="primary-button" onClick={() => void createCase()} disabled={busy || !buyerAddress.trim() || !sellerAddress.trim()}>{busy ? 'Funding and issuing…' : 'Create separate case'}</button>
         </>
       ) : (
         <>
-          <p className="fine-print">Edition {hostCase.issued.event.toString()} · GA to buyer · VIP to seller. <a href={`#case/${hostCase.issued.event}`}>Public case reference</a></p>
+          <p className="fine-print">Edition {hostCase.issued.event.toString()} · GA to buyer · VIP to seller. <a href={`#case/${hostCase.issued.event}`} target="_blank" rel="noreferrer">Public case reference (new tab)</a></p>
           {!prepared ? (
-            <button type="button" className="primary-button" onClick={() => void prepare()} disabled={busy}>{busy ? 'Preparing…' : 'Prepare request files'}</button>
+            <div className="host-consent">
+              <h2>Approve your exact terms as upgrader</h2>
+              <dl className="terms-list">
+                <div><dt>You give</dt><dd>GA-01 to the buyer, and the extra amount below</dd></div>
+                <div><dt>You receive</dt><dd>VIP-01 only if the complete exchange settles</dd></div>
+                <div><dt>GA sale credit</dt><dd>{formatAmount(BigInt(hostCase.issued.ga_face) - (BigInt(hostCase.issued.ga_face) * BigInt(hostCase.issued.royalty)) / 10_000n)} test XLM</dd></div>
+                <div><dt>Your extra payment</dt><dd>{formatAmount(BigInt(hostCase.issued.vip_face) - (BigInt(hostCase.issued.ga_face) - (BigInt(hostCase.issued.ga_face) * BigInt(hostCase.issued.royalty)) / 10_000n))} test XLM</dd></div>
+                <div><dt>Seller net</dt><dd>{formatAmount(BigInt(hostCase.issued.vip_face) - (BigInt(hostCase.issued.vip_face) * BigInt(hostCase.issued.royalty)) / 10_000n)} test XLM</dd></div>
+                <div><dt>Royalties</dt><dd>{hostCase.issued.royalty / 100}% seller-side on both sales</dd></div>
+                <div><dt>Approval deadline</dt><dd>Ledger {endLedger ?? 'pending'} (inclusive)</dd></div>
+              </dl>
+              <label className="consent-check" htmlFor="host-consent">
+                <input id="host-consent" type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} disabled={busy} />
+                <span>I approve these exact rights, extra payment, royalties and deadline as the upgrader.</span>
+              </label>
+              <div className="button-row">
+                <button type="button" className="primary-button" onClick={() => void prepare()} disabled={busy || !consent}>{busy ? 'Signing and preparing…' : 'Approve as upgrader and prepare requests'}</button>
+              </div>
+            </div>
           ) : (
             <>
               <div className="button-row">
@@ -261,7 +295,7 @@ export function HostSeparate({ loaded }: { loaded: LoadedForHandoff }) {
               </div>
               <div className="field"><label htmlFor="buyer-approval">Open buyer’s approval JSON</label><input id="buyer-approval" type="file" accept=".json,application/json" onChange={(e) => void choose(e.target.files?.[0], setBuyerApproval)} disabled={busy} /></div>
               <div className="field"><label htmlFor="seller-approval">Open seller’s approval JSON</label><input id="seller-approval" type="file" accept=".json,application/json" onChange={(e) => void choose(e.target.files?.[0], setSellerApproval)} disabled={busy} /></div>
-              <div className="button-row"><button type="button" className="primary-button" onClick={() => void complete()} disabled={busy || !buyerApproval || !sellerApproval}>{busy ? 'Checking approvals…' : 'Complete exchange'}</button></div>
+              <div className="button-row"><button type="button" className="primary-button" onClick={() => void complete()} disabled={busy || !buyerApproval || !sellerApproval || Boolean(hash)}>{busy ? 'Checking approvals…' : hash ? 'Exchange completed' : 'Complete exchange'}</button></div>
             </>
           )}
           {hash && <p className="hash-line">Confirmed transaction: <a href={`https://stellar.expert/explorer/testnet/tx/${hash}`} target="_blank" rel="noreferrer">view on Stellar Expert</a></p>}

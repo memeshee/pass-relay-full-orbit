@@ -77,7 +77,11 @@ async function refusal(name: string, action: () => Promise<unknown>, layer: Evid
   try {
     await action();
   } catch (error) {
-    return { name, layer, error: (error instanceof Error ? error.message : String(error)).replace(/\s+/g, ' ').slice(0, 320) };
+    const message = (error instanceof Error ? error.message : String(error)).replace(/\s+/g, ' ').slice(0, 320);
+    if (!/Simulation rejected: HostError: Error\((Contract|Auth|WasmVm),|Simulation refused|refused by contract/i.test(message)) {
+      throw new Error(`Expected a contract/auth refusal for ${name}, but observed an inconclusive error: ${message}`);
+    }
+    return { name, layer, error: message };
   }
   throw new Error(`Expected ${name} to refuse, but it succeeded.`);
 }

@@ -75,6 +75,7 @@ export function evaluateOffer(input: OfferInput): MatchResult {
   if (g <= 0n || v <= g) blockers.push('InvalidAmount');
   if (profile.capBps === 0) blockers.push('ResaleClosed');
   if (profile.capBps > 10_000 || g * BPS > g * BigInt(profile.capBps) || v * BPS > v * BigInt(profile.capBps)) blockers.push('PriceCapExceeded');
+  if (profile.entryDelaySeconds > 0) blockers.push('OutsideWindow');
   if (!input.buyerPresent) blockers.push('NoBuyer');
   if ((input.sellerPreference ?? 'cash') === 'reciprocal') blockers.push('ReciprocalOnly');
   const buyerMax = input.buyerMax ?? g;
@@ -92,6 +93,7 @@ export function evaluateOffer(input: OfferInput): MatchResult {
   const ok = blockers.length === 0;
   let message = `You add ${formatAmount(quote.extra)} test XLM. Your GA sale covers ${formatAmount(quote.credit)} of the ${formatAmount(v)} VIP price.`;
   if (blockers.includes('ResaleClosed')) message = 'Resale is disabled for this example. You keep GA-01.';
+  else if (blockers.includes('OutsideWindow')) message = 'Admission is not yet open for this profile. No passes should be created until the window opens.';
   else if (blockers.includes('NoBuyer')) message = 'No buyer for GA. You can keep it or change the example.';
   else if (blockers.includes('ReciprocalOnly')) message = 'This VIP holder wants GA in return, not cash. A direct swap is a different job.';
   else if (blockers.includes('ExtraCap')) message = `The most you’ll add is ${formatAmount(extraMax)}. The two fees leave ${formatAmount(quote.credit)} from GA, so you need ${formatAmount(quote.extra)}.`;

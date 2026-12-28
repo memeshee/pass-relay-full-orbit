@@ -135,3 +135,32 @@ code { font-family: var(--font-evidence); font-size: 0.82em; overflow-wrap: anyw
 .status-notice h2 { font-size: 1.35rem; margin-bottom: var(--step-2); }
 .status-notice p { font-size: 0.9rem; margin-bottom: var(--step-2); overflow-wrap: anywhere; }
 .status-notice .primary-button { margin-top: var(--step-2); }
+.current-check code, .owner-grid code, .terms-list code, .hash-line code, .proof-page code, .status-line { overflow-wrap: anywhere; word-break: break-word; }
+.current-check p { overflow-wrap: anywhere; }
+@media (max-width: 879px) {
+  .shell { padding-top: 16px; }
+  .counter-layout { gap: 24px; }
+  .pass { min-height: 154px; }
+  .pass-art { height: 48px; margin: 6px 0; }
+  .pass-face { padding: 10px 12px; }
+  .pass-stub { padding: 10px 12px; }
+  .pass-tier { font-size: 2.15rem; }
+  .custody-line { margin: 14px 0 10px; }
+  .involved { padding-top: 8px; }
+  .price-lines { margin: 14px 0 12px; }
+  .price-lines > div { padding: 8px 0; }
+  .price-lines .total { padding: 8px 0; }
+  .price-lines .total strong { font-size: 3rem; }
+  .promise { margin-bottom: 12px; }
+  .quote-message { margin-bottom: 16px; }
+  .primary-action { margin-top: 20px; }
+}
+@media (max-width: 479px) {
+  .pass { grid-template-columns: minmax(0, 1fr) 88px; min-height: 144px; }
+  .pass-art { height: 42px; }
+  .pass-event { font-size: 1rem; }
+  .pass-tier { font-size: 2rem; }
+  .pass-footer { font-size: 0.52rem; }
+  .custody-line { font-size: 0.95rem; }
+  .price-lines .total strong { font-size: 2.75rem; }
+}

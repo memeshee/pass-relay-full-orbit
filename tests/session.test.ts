@@ -40,6 +40,8 @@ class FakeBackend implements SessionBackend {
   signedCount = 0;
   lookupResult: PollResult = { status: 'SUCCESS', hash: 'aa'.repeat(32), ledger: 9 };
   failFinalize = false;
+  failBeforeHash = false;
+  failRead = false;
   constructor() {}
   async fundHost(): Promise<void> {}
   async createActors(host: Keypair): Promise<ActorSet> {
@@ -63,6 +65,7 @@ class FakeBackend implements SessionBackend {
   async finalizeSettlement(_prepared: PreparedSettlement, signed: xdr.SorobanAuthorizationEntry[], _host: Keypair, onHash?: (hash: string) => void): Promise<SubmitOutcome> {
     this.signedCount = signed.length;
     this.submitted += 1;
+    if (this.failBeforeHash) throw new Error('Simulation refused: HostError: Error(Contract, #10)');
     const hash = 'ab'.repeat(32);
     onHash?.(hash);
     if (this.failFinalize) return { hash, sendStatus: 'UNKNOWN', error: 'transport lost', poll: { status: 'UNKNOWN', hash } };
@@ -77,6 +80,7 @@ class FakeBackend implements SessionBackend {
     return { hash, sendStatus: 'PENDING', poll: { status: 'SUCCESS', hash, ledger: 12 } };
   }
   async readState(): Promise<CaseStateView> {
+    if (this.failRead) throw new Error('Failed to fetch');
     return {
       tickets: { ga: { owner: this.issued?.buyer ?? '' }, vip: { owner: this.issued?.upgrader ?? '' } },
       validity: { ga: true, vip: true }, withdrawn: false, receipt: { settled: true },
@@ -151,6 +155,35 @@ describe('session orchestration', () => {
     expect(session.snapshot.phase).toBe('withdrawn');
     expect(session.snapshot.hash).toBe('cd'.repeat(32));
     expect(session.snapshot.current?.tickets.ga).toBeTruthy();
+  });
+
+  it('keeps a confirmed settlement when the later issuer read fails', async () => {
+    const backend = new FakeBackend();
+    backend.failRead = true;
+    const session = new Session(backend, 5_000_000);
+    await session.issue();
+    await session.prepare();
+    await session.approve('buyer'); await session.approve('seller'); await session.approve('upgrader');
+    await session.submit();
+    expect(session.snapshot.phase).toBe('settled');
+    expect(session.snapshot.ledger).toBe(9);
+    expect(session.snapshot.readError).toContain('Failed to fetch');
+  });
+
+  it('offers a safe pre-send retry when no hash was captured', async () => {
+    const backend = new FakeBackend();
+    backend.failBeforeHash = true;
+    const session = new Session(backend, 5_000_000);
+    await session.issue();
+    await session.prepare();
+    await session.approve('buyer'); await session.approve('seller'); await session.approve('upgrader');
+    await session.submit();
+    expect(session.snapshot.phase).toBe('failed');
+    expect(session.snapshot.hash).toBeUndefined();
+    expect(session.canRetryPreSend).toBe(true);
+    backend.failBeforeHash = false;
+    await session.retryPreSend();
+    expect(session.snapshot.phase).toBe('settled');
   });
 
   it('keeps an uncertain submission unknown and recovers only by lookup', async () => {

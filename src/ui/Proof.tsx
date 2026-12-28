@@ -84,7 +84,17 @@ function ProofDetail({ hit }: { hit: EvidenceHit }) {
       <div className="proof-banner"><strong>Historical record</strong> — current Testnet ownership can differ after later transfers, admission, expiry or a network reset. This is not real venue admission.</div>
       <div className="proof-columns">
         <div>
-          <h2>What the exchange did</h2>
+          <h2>Observed outcome</h2>
+          <dl className="terms-list">
+            <div><dt>Actual GA-01 owner after</dt><dd>{owner(e.after.tickets.ga) === q.buyer ? 'Waiting buyer' : owner(e.after.tickets.ga) === q.upgrader ? 'Upgrader' : owner(e.after.tickets.ga) === q.seller ? 'VIP seller' : owner(e.after.tickets.ga)}</dd></div>
+            <div><dt>Actual VIP-01 owner after</dt><dd>{owner(e.after.tickets.vip) === q.upgrader ? 'Upgrader' : owner(e.after.tickets.vip) === q.seller ? 'VIP seller' : owner(e.after.tickets.vip)}</dd></div>
+            <div><dt>Buyer balance change</dt><dd>{formatAmount(BigInt(e.after.balances.buyer?.sac ?? '0') - BigInt(e.before.balances.buyer?.sac ?? '0'))} test XLM</dd></div>
+            <div><dt>Upgrader balance change</dt><dd>{formatAmount(BigInt(e.after.balances.upgrader?.sac ?? '0') - BigInt(e.before.balances.upgrader?.sac ?? '0'))} test XLM</dd></div>
+            <div><dt>Seller balance change</dt><dd>{formatAmount(BigInt(e.after.balances.seller?.sac ?? '0') - BigInt(e.before.balances.seller?.sac ?? '0'))} test XLM</dd></div>
+            <div><dt>Organizer balance change</dt><dd>{formatAmount(BigInt(e.after.balances.organizer?.sac ?? '0') - BigInt(e.before.balances.organizer?.sac ?? '0'))} test XLM</dd></div>
+            <div><dt>Receipt present</dt><dd>{e.after.receipt ? 'yes' : 'no'}</dd></div>
+          </dl>
+          <h2>Proposed terms in the agreement</h2>
           <dl className="terms-list">
             <div><dt>Case / edition</dt><dd>{String(q.event)}</dd></div>
             <div><dt>Profile</dt><dd>{q.royalty / 100}% seller-side royalty on both sales</dd></div>
@@ -94,6 +104,7 @@ function ProofDetail({ hit }: { hit: EvidenceHit }) {
             <div><dt>Organizer royalties</dt><dd>{formatAmount(rg + rv)} test XLM</dd></div>
             <div><dt>GA sale contribution</dt><dd>{formatAmount(credit)} test XLM</dd></div>
           </dl>
+          <p className="fine-print">These are the proposed terms, not a claim that every leg transferred. Compare them with the observed outcome and the step layers below (for example a refusal, partial sale, failed settlement or reciprocal swap).</p>
           <h2>Original rights, before and after</h2>
           <div className="owner-grid">
             <div><span>Before GA-01</span><code>{owner(e.before.tickets.ga)}</code></div>
@@ -154,7 +165,8 @@ function LiveCaseDetail({ hit }: { hit: LiveCaseHit }) {
             <div><dt>GA price</dt><dd>{formatAmount(BigInt(issued.ga_face))} test XLM</dd></div>
             <div><dt>VIP price</dt><dd>{formatAmount(BigInt(issued.vip_face))} test XLM</dd></div>
             <div><dt>Royalty</dt><dd>{issued.royalty / 100}% seller-side on both sales</dd></div>
-            <div><dt>End ledger</dt><dd>{state.readLedgers.ga ?? 'unknown'} read; terms end at {String(issued.until)}</dd></div>
+            <div><dt>Current read ledger</dt><dd>{state.readLedgers.ga ?? state.readLedgers.vip ?? 'unknown'}</dd></div>
+            <div><dt>Pass validity until (ledger time)</dt><dd>{String(issued.until)}</dd></div>
           </dl>
           <p className="fine-print">Office <code>{manifest.office.id}</code><br />Registry <code>{manifest.registry.id}</code><br />Relay <code>{manifest.relay.id}</code><br />Native test asset <code>{manifest.asset.id}</code></p>
         </div>

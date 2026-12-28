@@ -47,6 +47,7 @@ describe('fee-aware offer matching', () => {
   it('refuses no buyer, resale disabled, reciprocal-only preference and short budgets', () => {
     expect(evaluateOffer({ profile: 0, buyerPresent: false }).blockers).toContain('NoBuyer');
     expect(evaluateOffer({ profile: 3, buyerPresent: true }).blockers).toContain('ResaleClosed');
+    expect(evaluateOffer({ profile: 4, buyerPresent: true }).blockers).toContain('OutsideWindow');
     expect(evaluateOffer({ profile: 0, buyerPresent: true, sellerPreference: 'reciprocal' }).blockers).toContain('ReciprocalOnly');
     expect(evaluateOffer({ profile: 0, buyerPresent: true, buyerBudget: 39n * UNIT }).blockers).toContain('InsufficientBuyer');
     expect(evaluateOffer({ profile: 0, buyerPresent: true, upgraderBudget: 59n * UNIT }).blockers).toContain('InsufficientUpgrader');

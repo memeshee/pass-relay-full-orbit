@@ -209,13 +209,16 @@ export class LiveBackend implements SessionBackend {
 
   async readState(issued: IssuedCase): Promise<CaseStateView> {
     const reader = this.manifest.deployerPublicKey;
-    const [ga, vip, withdrawn, receipt, gaValid, vipValid] = await Promise.all([
+    const [ga, vip, withdrawn, receipt] = await Promise.all([
       readContract<Record<string, unknown>>(this.server, this.specs.registry, this.manifest.registry.id, 'get_ticket', { ticket_id: issued.ga }, reader),
       readContract<Record<string, unknown>>(this.server, this.specs.registry, this.manifest.registry.id, 'get_ticket', { ticket_id: issued.vip }, reader),
       readContract<boolean>(this.server, this.specs.office, this.manifest.office.id, 'withdrawn', { event: issued.event }, reader),
       readContract<unknown>(this.server, this.specs.relay, this.manifest.relay.id, 'receipt', { event: issued.event }, reader),
-      readContract<boolean>(this.server, this.specs.registry, this.manifest.registry.id, 'is_valid', { ticket_id: issued.ga }, reader),
-      readContract<boolean>(this.server, this.specs.registry, this.manifest.registry.id, 'is_valid', { ticket_id: issued.vip }, reader),
+    ]);
+    // Issuer eligibility includes current owner, status and the full time window.
+    const [gaValid, vipValid] = await Promise.all([
+      readContract<boolean>(this.server, this.specs.office, this.manifest.office.id, 'eligible', { event: issued.event, ticket: issued.ga, holder: String(ga.value.owner) }, reader),
+      readContract<boolean>(this.server, this.specs.office, this.manifest.office.id, 'eligible', { event: issued.event, ticket: issued.vip, holder: String(vip.value.owner) }, reader),
     ]);
     const balances: CaseStateView['balances'] = {};
     for (const [name, address] of Object.entries({ buyer: issued.buyer, upgrader: issued.upgrader, seller: issued.seller, organizer: issued.organizer })) {

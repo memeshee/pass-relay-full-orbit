@@ -8,7 +8,7 @@ export interface FailureExplanation {
 export function explainFailure(message: string): FailureExplanation {
   const text = message.toLowerCase();
   if (text.includes('failed to fetch') || text.includes('could not be reached') || text.includes('providerunavailable')) {
-    return { title: 'Stellar Testnet could not be reached.', next: 'Nothing was signed or sent. Keep any public transaction hash; check again when the service is available.', retryable: true };
+    return { title: 'Stellar Testnet could not be reached.', next: 'Keep any public transaction hash and use read-only status checks when service returns. Nothing is resent automatically.', retryable: true };
   }
   if (text.includes('expired') || text.includes('outside window') || text.includes('invalidwindow')) {
     return { title: 'The approval window is closed.', next: 'Start a fresh case and request new signatures. An expired approval cannot be reused.', retryable: true };

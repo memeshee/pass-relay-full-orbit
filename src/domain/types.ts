@@ -9,7 +9,8 @@ export type BlockerCode =
   | 'ExtraCap'
   | 'InsufficientBuyer'
   | 'InsufficientUpgrader'
-  | 'ReciprocalOnly';
+  | 'ReciprocalOnly'
+  | 'OutsideWindow';
 
 export type SellerPreference = 'cash' | 'reciprocal';
 

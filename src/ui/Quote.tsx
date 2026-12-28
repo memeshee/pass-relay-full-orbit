@@ -36,20 +36,46 @@ export function Quote({ offer, quote, phase, onChange, onIssue, busy }: QuotePro
     setPreference(offer.sellerPreference ?? 'cash');
   }, [offer.profile]);
 
+  useEffect(() => {
+    if (phase === 'draft' || phase === 'superseded') {
+      setFormError(null);
+      setProfile(offer.profile);
+      setBuyerPresent(offer.buyerPresent);
+      setBuyerMax(formatAmount(offer.buyerMax ?? quote.quote.gaFace));
+      setSellerMin(formatAmount(offer.sellerMin ?? quote.quote.net));
+      setExtraMax(formatAmount(offer.extraMax ?? quote.quote.extra));
+      setBuyerBudget(formatAmount(offer.buyerBudget ?? quote.quote.gaFace));
+      setUpgraderBudget(formatAmount(offer.upgraderBudget ?? quote.quote.extra));
+      setPreference(offer.sellerPreference ?? 'cash');
+    }
+  }, [phase]);
+
   function apply(next: Partial<{ profile: number; buyerPresent: boolean; buyerMax: string; sellerMin: string; extraMax: string; buyerBudget: string; upgraderBudget: string; preference: SellerPreference }>) {
     const nextProfile = next.profile ?? profile;
-    const defs = defaultTermsFor(profileFor(nextProfile));
+    let defs: ReturnType<typeof defaultTermsFor> | null = null;
+    if (next.profile !== undefined) {
+      try { defs = defaultTermsFor(profileFor(nextProfile)); } catch { setFormError('Choose an available offer profile.'); return; }
+    }
     const values = {
       profile: nextProfile,
       buyerPresent: next.buyerPresent ?? buyerPresent,
-      buyerMax: next.buyerMax ?? (next.profile !== undefined ? formatAmount(defs.buyerMax) : buyerMax),
-      sellerMin: next.sellerMin ?? (next.profile !== undefined ? formatAmount(defs.sellerMin) : sellerMin),
-      extraMax: next.extraMax ?? (next.profile !== undefined ? formatAmount(defs.extraMax) : extraMax),
-      buyerBudget: next.buyerBudget ?? (next.profile !== undefined ? formatAmount(defs.buyerBudget) : buyerBudget),
-      upgraderBudget: next.upgraderBudget ?? (next.profile !== undefined ? formatAmount(defs.upgraderBudget) : upgraderBudget),
+      buyerMax: next.buyerMax ?? (defs ? formatAmount(defs.buyerMax) : buyerMax),
+      sellerMin: next.sellerMin ?? (defs ? formatAmount(defs.sellerMin) : sellerMin),
+      extraMax: next.extraMax ?? (defs ? formatAmount(defs.extraMax) : extraMax),
+      buyerBudget: next.buyerBudget ?? (defs ? formatAmount(defs.buyerBudget) : buyerBudget),
+      upgraderBudget: next.upgraderBudget ?? (defs ? formatAmount(defs.upgraderBudget) : upgraderBudget),
       preference: next.preference ?? preference,
     };
-    setFormError(null);
+    // Keep raw editable strings independent from validation. A failed parse
+    // must not rewind the input and turn 60.2 into 602.
+    setProfile(values.profile);
+    setBuyerPresent(values.buyerPresent);
+    setBuyerMax(values.buyerMax);
+    setSellerMin(values.sellerMin);
+    setExtraMax(values.extraMax);
+    setBuyerBudget(values.buyerBudget);
+    setUpgraderBudget(values.upgraderBudget);
+    setPreference(values.preference);
     try {
       const offerNext: OfferInput = {
         profile: values.profile,
@@ -61,30 +87,16 @@ export function Quote({ offer, quote, phase, onChange, onIssue, busy }: QuotePro
         upgraderBudget: parseAmount(values.upgraderBudget),
         sellerPreference: values.preference,
       };
+      setFormError(null);
       onChange(offerNext);
     } catch (error) {
       setFormError(error instanceof Error ? error.message : 'Enter a valid amount.');
-      return;
     }
-    if (next.profile !== undefined) {
-      setProfile(nextProfile);
-      setBuyerMax(formatAmount(defs.buyerMax));
-      setSellerMin(formatAmount(defs.sellerMin));
-      setExtraMax(formatAmount(defs.extraMax));
-      setBuyerBudget(formatAmount(defs.buyerBudget));
-      setUpgraderBudget(formatAmount(defs.upgraderBudget));
-    }
-    if (next.buyerPresent !== undefined) setBuyerPresent(next.buyerPresent);
-    if (next.buyerMax !== undefined) setBuyerMax(next.buyerMax);
-    if (next.sellerMin !== undefined) setSellerMin(next.sellerMin);
-    if (next.extraMax !== undefined) setExtraMax(next.extraMax);
-    if (next.buyerBudget !== undefined) setBuyerBudget(next.buyerBudget);
-    if (next.upgraderBudget !== undefined) setUpgraderBudget(next.upgraderBudget);
-    if (next.preference !== undefined) setPreference(next.preference);
   }
 
   const isDraft = phase === 'draft' || phase === 'superseded';
   const q = quote.quote;
+  const canIssue = quote.ok && !formError && isDraft;
 
   return (
     <section className="quote-panel" aria-labelledby="quote-heading">
@@ -102,7 +114,7 @@ export function Quote({ offer, quote, phase, onChange, onIssue, busy }: QuotePro
         <dl className="fee-detail">
           <div><dt>VIP seller receives</dt><dd>{formatAmount(q.net)}</dd></div>
           <div><dt>Organizer royalties</dt><dd>{formatAmount(q.organizerReceives)} ({formatAmount(q.rg)} GA + {formatAmount(q.rv)} VIP)</dd></div>
-          <div><dt>Network fees</dt><dd>Paid separately by the test expense account</dd></div>
+          <div><dt>Network fees</dt><dd>Paid separately by the temporary host fee account</dd></div>
         </dl>
       )}
 
@@ -163,7 +175,7 @@ export function Quote({ offer, quote, phase, onChange, onIssue, busy }: QuotePro
       )}
 
       <div className="primary-action">
-        <button type="button" className="primary-button" onClick={onIssue} disabled={!quote.ok || !isDraft || busy}>
+        <button type="button" className="primary-button" onClick={onIssue} disabled={!canIssue || busy}>
           {phase === 'issuing' ? 'Setting up test accounts…' : 'Set up this exchange'}
         </button>
         <p className="fine-print">You control all three demo accounts in this tab. Nothing has been sold. Testnet only; no real money or venue admission.</p>

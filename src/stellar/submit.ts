@@ -137,14 +137,19 @@ export async function pollTransaction(
       const tx = await server.getTransaction(hash);
       if (tx.status === 'SUCCESS' || tx.status === 'FAILED') {
         const anyTx = tx as unknown as Record<string, unknown>;
+        const result = tx.resultXdr as unknown as { feeCharged?: unknown } | undefined;
+        const rawFee = anyTx.feeCharged ?? result?.feeCharged ?? result?.feeCharged;
+        const ledger = typeof (tx as unknown as { ledger?: unknown }).ledger === 'number'
+          ? (tx as unknown as { ledger: number }).ledger
+          : typeof tx.latestLedger === 'number' ? tx.latestLedger : undefined;
         return {
           status: tx.status,
           hash,
-          ledger: typeof tx.latestLedger === 'number' ? tx.latestLedger : undefined,
+          ledger,
           resultXdr: typeof anyTx.resultXdr === 'string' ? anyTx.resultXdr : undefined,
           resultMetaXdr: typeof anyTx.resultMetaXdr === 'string' ? anyTx.resultMetaXdr : undefined,
           envelopeXdr: typeof anyTx.envelopeXdr === 'string' ? anyTx.envelopeXdr : undefined,
-          feeCharged: typeof anyTx.feeCharged === 'string' ? anyTx.feeCharged : undefined,
+          feeCharged: rawFee !== undefined && rawFee !== null ? String(rawFee) : undefined,
           raw: tx,
         };
       }

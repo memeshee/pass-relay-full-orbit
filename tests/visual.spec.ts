@@ -1,5 +1,6 @@
 import { mkdirSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
+import { openUpgrade } from './helpers';
 
 const sizes = [
   { name: 'phone-320', width: 320, height: 640 },
@@ -12,15 +13,7 @@ test.describe('visual and responsive checks', () => {
   for (const size of sizes) {
     test(`main counter fits ${size.name} without horizontal overflow`, async ({ page }) => {
       await page.setViewportSize({ width: size.width, height: size.height });
-      for (let attempt = 0; attempt < 3; attempt += 1) {
-        await page.goto('/#upgrade', { waitUntil: 'networkidle', timeout: 60_000 });
-        const ready = page.getByRole('heading', { name: 'Move up to VIP' });
-        const failed = page.getByRole('heading', { name: 'We couldn’t open a new case.' });
-        await Promise.race([ready.waitFor({ timeout: 60_000 }), failed.waitFor({ timeout: 60_000 })]);
-        if (await ready.isVisible()) break;
-        if (attempt === 2) throw new Error('Testnet was unavailable for all visual attempts.');
-        await page.waitForTimeout(2_000);
-      }
+      await openUpgrade(page);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       expect(overflow).toBeLessThanOrEqual(1);
       await expect(page.getByRole('button', { name: 'Set up this exchange' })).toBeVisible();

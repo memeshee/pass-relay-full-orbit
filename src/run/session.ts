@@ -170,12 +170,26 @@ export class Session {
     this.dispatch({ type: 'declined', role });
   }
 
-  private applySettlementOutcome(outcome: SubmitOutcome): CaseStateView | undefined {
-    if (outcome.poll.status === 'SUCCESS') {
-      this.dispatch({ type: 'confirming' });
+  private async refreshCurrentSafely(): Promise<CaseStateView | undefined> {
+    if (!this.issued) return undefined;
+    try {
+      const current = await this.backend.readState(this.issued);
+      this.dispatch({ type: 'current-read', current });
+      return current;
+    } catch (error) {
+      this.dispatch({ type: 'current-read', error: safeMessage(error) });
       return undefined;
     }
-    return undefined;
+  }
+
+  get canRetryPreSend(): boolean {
+    return this.state.phase === 'failed' && !this.state.hash && this.pendingKind === 'settlement' && this.prepared !== undefined && this.signed.size === 3;
+  }
+
+  async retryPreSend(): Promise<void> {
+    if (!this.canRetryPreSend) throw new SessionError('There is no safe pre-send exchange to retry.');
+    this.dispatch({ type: 'retry-ready' });
+    await this.submit();
   }
 
   async submit(): Promise<void> {
@@ -186,23 +200,30 @@ export class Session {
     const signed = ['buyer', 'upgrader', 'seller'].map((role) => this.signed.get(role as Role)).filter(Boolean) as xdr.SorobanAuthorizationEntry[];
     if (signed.length !== 3) throw new SessionError('An approval is missing.');
     this.pendingKind = 'settlement';
+    let hashCaptured = false;
     try {
       const outcome = await this.backend.finalizeSettlement(prepared, signed, actors.host, (hash) => {
+        hashCaptured = true;
         this.dispatch({ type: 'sending', hash });
       });
       if (outcome.poll.status === 'SUCCESS') {
         this.dispatch({ type: 'confirming' });
-        const current = this.issued ? await this.backend.readState(this.issued) : undefined;
-        this.dispatch({ type: 'confirmed', ledger: outcome.poll.ledger, feeCharged: outcome.poll.feeCharged, current });
+        // The ledger result is authoritative. A later issuer/balance read must
+        // never reverse a confirmed settlement.
+        this.dispatch({ type: 'confirmed', ledger: outcome.poll.ledger, feeCharged: outcome.poll.feeCharged });
+        await this.refreshCurrentSafely();
       } else if (outcome.poll.status === 'FAILED') {
-        const current = this.issued ? await this.backend.readState(this.issued).catch(() => undefined) : undefined;
-        this.dispatch({ type: 'failed', error: outcome.error ?? 'The exchange was included but failed. Your passes and sale funds did not move.', hash: outcome.hash, current });
+        this.dispatch({ type: 'failed', error: outcome.error ?? 'The exchange was included but failed. The original passes and sale balances did not move relative to the pre-send state.', hash: outcome.hash });
+        await this.refreshCurrentSafely();
       } else {
         this.dispatch({ type: 'unknown', error: outcome.error ?? 'We can’t confirm the exchange yet. Do not try to pay again.', hash: outcome.hash });
       }
     } catch (error) {
-      this.dispatch({ type: 'unknown', error: safeMessage(error) });
-      throw error;
+      if (hashCaptured) {
+        this.dispatch({ type: 'unknown', error: safeMessage(error), hash: this.state.hash });
+      } else {
+        this.dispatch({ type: 'failed', error: safeMessage(error) });
+      }
     }
   }
 
@@ -212,6 +233,7 @@ export class Session {
     }
     const actors = this.requireActors();
     if (!this.issued) throw new SessionError('No issued VIP offer exists.');
+    let hashCaptured = false;
     try {
       const prepared = await this.backend.prepareWithdrawal(this.issued, actors.seller, actors.expense);
       this.preparedWithdrawal = prepared;
@@ -222,38 +244,41 @@ export class Session {
       const signed = await signRoleEntry(entry, actors.seller, (this.state.endLedger ?? (await this.backend.latestLedger()) + 60), actors.seller.publicKey());
       this.pendingKind = 'withdrawal';
       const outcome = await this.backend.finalizeWithdrawal(prepared, [signed], actors.expense, (hash) => {
+        hashCaptured = true;
         this.dispatch({ type: 'withdrawing', hash });
       });
       if (outcome.poll.status === 'SUCCESS') {
-        const current = await this.backend.readState(this.issued);
-        this.dispatch({ type: 'withdrawn', current, hash: outcome.hash, ledger: outcome.poll.ledger });
+        this.dispatch({ type: 'withdrawn', hash: outcome.hash, ledger: outcome.poll.ledger });
+        await this.refreshCurrentSafely();
       } else if (outcome.poll.status === 'FAILED') {
-        this.dispatch({ type: 'failed', error: 'The withdrawal transaction failed. Check the current VIP owner and offer before trying again.', hash: outcome.hash });
+        this.dispatch({ type: 'failed', error: 'The withdrawal transaction was included but failed. Check the current VIP owner and offer before trying again.', hash: outcome.hash });
+        await this.refreshCurrentSafely();
       } else {
         this.dispatch({ type: 'unknown', error: 'We can’t confirm whether the VIP offer was withdrawn yet. Check its status before approving.', hash: outcome.hash });
       }
     } catch (error) {
-      this.dispatch({ type: 'unknown', error: safeMessage(error) });
-      throw error;
+      if (hashCaptured) this.dispatch({ type: 'unknown', error: safeMessage(error), hash: this.state.hash });
+      else this.dispatch({ type: 'failed', error: safeMessage(error) });
     }
   }
 
   async checkStatus(): Promise<void> {
     const hash = this.state.hash;
     if (!hash) return;
+    if (this.state.phase === 'settled' || this.state.phase === 'withdrawn') return;
     try {
       const result = await this.backend.lookup(hash);
       if (result.status === 'SUCCESS') {
-        const current = this.issued ? await this.backend.readState(this.issued) : undefined;
-        const withdrawalSucceeded = this.pendingKind === 'withdrawal' || (this.state.phase === 'withdrawing' && current?.withdrawn === true);
+        const withdrawalSucceeded = this.pendingKind === 'withdrawal';
         if (withdrawalSucceeded) {
-          this.dispatch({ type: 'withdrawn', current, hash, ledger: result.ledger });
+          this.dispatch({ type: 'withdrawn', hash, ledger: result.ledger });
         } else {
-          this.dispatch({ type: 'confirmed', ledger: result.ledger, feeCharged: result.feeCharged, current });
+          this.dispatch({ type: 'confirmed', ledger: result.ledger, feeCharged: result.feeCharged });
         }
+        await this.refreshCurrentSafely();
       } else if (result.status === 'FAILED') {
-        const current = this.issued ? await this.backend.readState(this.issued).catch(() => undefined) : undefined;
-        this.dispatch({ type: 'failed', error: 'The transaction was included but failed. Check current ownership before doing anything else.', hash, current });
+        this.dispatch({ type: 'failed', error: 'The transaction was included but failed. Check current ownership before doing anything else.', hash });
+        await this.refreshCurrentSafely();
       } else {
         this.dispatch({ type: 'unknown', error: 'The transaction is still not confirmed. Do not submit it again.', hash });
       }
@@ -274,15 +299,7 @@ export class Session {
   }
 
   async refreshCurrent(): Promise<CaseStateView | undefined> {
-    if (!this.issued) return undefined;
-    try {
-      const current = await this.backend.readState(this.issued);
-      this.state = { ...this.state, current };
-      for (const listener of this.listeners) listener(this.state);
-      return current;
-    } catch {
-      return undefined;
-    }
+    return this.refreshCurrentSafely();
   }
 
   reset(): void {

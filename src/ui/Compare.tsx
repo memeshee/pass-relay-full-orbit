@@ -45,7 +45,8 @@ function scenario(e: CaseEvidence): { first: string; interruption: string; final
 export function Compare() {
   const [catalog, setCatalog] = useState<ComparisonCatalog | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [family, setFamily] = useState('all');
+  const [family, setFamily] = useState(() => (typeof window !== 'undefined' ? window.sessionStorage.getItem('pass-relay-compare-family') ?? 'all' : 'all'));
+  useEffect(() => { try { window.sessionStorage.setItem('pass-relay-compare-family', family); } catch { /* storage unavailable */ } }, [family]);
   useEffect(() => {
     let live = true;
     loadComparisonCatalog().then((loaded) => { if (live) setCatalog(loaded); }).catch((err) => { if (live) setError(err instanceof Error ? err.message : 'The saved comparison could not be read.'); });
@@ -74,7 +75,7 @@ export function Compare() {
             {shown.map((e) => {
               const s = scenario(e);
               const hash = e.steps.find((step) => step.hash)?.hash;
-              return <tr key={e.id} data-case={e.id}><th scope="row"><span className="case-id">{e.id}</span><strong>{e.title}</strong><small>{e.route}</small></th><td data-label="After first commitment">{s.first}</td><td data-label="After interruption">{s.interruption}</td><td data-label="Final holder and spend">{s.final}</td><td data-label="Evidence"><a href={`#case/${String(e.caseData.event)}`}>Case {e.id}</a>{hash && <><br /><a href={`#proof/${hash}`}>Proof</a></>}<br /><a href={`/evidence/${catalog.stage}/cases/${e.id}-${e.attempt}.json`} target="_blank" rel="noreferrer">JSON</a></td></tr>;
+              return <tr key={e.id} id={`compare-${e.id}`} data-case={e.id}><th scope="row"><span className="case-id">{e.id}</span><strong>{e.title}</strong><small>{e.route}</small></th><td data-label="After first commitment">{s.first}</td><td data-label="After interruption">{s.interruption}</td><td data-label="Final holder and spend">{s.final}</td><td data-label="Evidence"><a href={`#case/${String(e.caseData.event)}`}>Case {e.id}</a>{hash && <><br /><a href={`#proof/${hash}`}>Proof</a></>}<br /><a href={`/evidence/${catalog.stage}/cases/${e.id}-${e.attempt}.json`} target="_blank" rel="noreferrer">JSON</a></td></tr>;
             })}
           </tbody>
         </table>

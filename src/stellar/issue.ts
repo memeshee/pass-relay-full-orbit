@@ -45,12 +45,13 @@ export function buildSourceCall(
   method: string,
   args: Record<string, unknown>,
   endLedger?: number,
+  timeoutSeconds = 90,
 ): Promise<Transaction> {
   return getAccountWithRetry(server, sourceAddress).then((account) => {
     const now = Math.floor(Date.now() / 1000);
     const builder = new TransactionBuilder(account, { fee: '10000', networkPassphrase: TESTNET.passphrase })
       .addOperation(buildInvokeOperation(spec, contractId, method, args))
-      .setTimebounds(now - 5, now + 90);
+      .setTimebounds(now - 5, now + timeoutSeconds);
     if (endLedger !== undefined) builder.setLedgerbounds(0, endLedger + 1);
     return builder.build();
   });

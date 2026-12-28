@@ -28,7 +28,7 @@ test('three isolated browser contexts approve and settle, then a separate seller
       await host.locator('#buyer-address').fill(buyerAddress);
       await host.locator('#seller-address').fill(sellerAddress);
       await host.getByRole('button', { name: 'Create separate case' }).click();
-      const preparedButton = host.getByRole('button', { name: 'Prepare request files' });
+      const preparedButton = host.getByRole('button', { name: 'Approve as upgrader and prepare requests' });
       const error = host.locator('.error-text');
       await Promise.race([preparedButton.waitFor({ timeout: 180_000 }), error.waitFor({ timeout: 180_000 })]);
       if (await preparedButton.isVisible()) return;
@@ -42,7 +42,8 @@ test('three isolated browser contexts approve and settle, then a separate seller
   const buyer = await createGuest('buyer');
   const seller = await createGuest('seller');
   await startSeparateCase(buyer.address, seller.address);
-  await host.getByRole('button', { name: 'Prepare request files' }).click();
+  await host.locator('#host-consent').check();
+  await host.getByRole('button', { name: 'Approve as upgrader and prepare requests' }).click();
   await host.getByRole('button', { name: 'Download buyer request' }).waitFor({ timeout: 120_000 });
   const buyerRequest = '/tmp/opencode/relay-request-buyer.json';
   const sellerRequest = '/tmp/opencode/relay-request-seller.json';
@@ -55,6 +56,8 @@ test('three isolated browser contexts approve and settle, then a separate seller
   await expect(buyer.page.locator('.request-review')).toBeVisible({ timeout: 60_000 });
   await expect(buyer.page.locator('.request-review')).toContainText('GA-01');
   await downloadToPath(buyer.page, buyer.page.getByRole('button', { name: 'Approve as GA buyer' }), buyerApproval);
+  await expect(buyer.page.locator('.signed-status')).toContainText('Signed approval exported');
+  await expect(buyer.page.getByRole('button', { name: 'Decline without signing' })).toHaveCount(0);
 
   await seller.page.locator('#request-file').setInputFiles(sellerRequest);
   await expect(seller.page.locator('.request-review')).toBeVisible({ timeout: 60_000 });
@@ -88,7 +91,8 @@ test('three isolated browser contexts approve and settle, then a separate seller
   const buyer2 = await createGuest('buyer');
   const seller2 = await createGuest('seller');
   await startSeparateCase(buyer2.address, seller2.address);
-  await host.getByRole('button', { name: 'Prepare request files' }).click();
+  await host.locator('#host-consent').check();
+  await host.getByRole('button', { name: 'Approve as upgrader and prepare requests' }).click();
   await host.getByRole('button', { name: 'Download seller request' }).waitFor({ timeout: 120_000 });
   const sellerRequest2 = '/tmp/opencode/relay-request-seller-2.json';
   await downloadToPath(host, host.getByRole('button', { name: 'Download seller request' }), sellerRequest2);

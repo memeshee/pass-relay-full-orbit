@@ -44,8 +44,17 @@ function checkSteps(errors: string[], evidence: CaseEvidence, expectedLayer: str
       if (step.layer === 'ledger-success' && step.pollStatus !== 'SUCCESS') errors.push(`Step ${step.name} layer/status disagree.`);
       if (step.layer === 'ledger-failed' && step.pollStatus !== 'FAILED') errors.push(`Step ${step.name} layer/status disagree.`);
     }
-    if (step.layer === 'simulated-rejection' && step.pollStatus !== undefined) errors.push(`Step ${step.name} claims a simulation rejection but also a ledger result.`);
-    if (step.layer === 'client-stop' && step.hash !== undefined) errors.push(`Step ${step.name} claims client refusal but has a hash.`);
+    if (step.layer === 'simulated-rejection') {
+      if (step.pollStatus !== undefined) errors.push(`Step ${step.name} claims a simulation rejection but also a ledger result.`);
+      const errorText = String(step.error ?? '');
+      if (!/Simulation rejected: HostError: Error\((Contract|Auth|WasmVm),|Simulation refused|refused by contract|need 62|No buyer/i.test(errorText)) {
+        errors.push(`Step ${step.name} does not identify a contract/auth simulation refusal.`);
+      }
+    }
+    if (step.layer === 'client-stop') {
+      if (step.hash !== undefined) errors.push(`Step ${step.name} claims client refusal but has a hash.`);
+      if (!step.error) errors.push(`Step ${step.name} has no client refusal explanation.`);
+    }
   }
   if (!found) errors.push(`Required layer ${expectedLayer} was not observed.`);
   if (expectedLayer === 'ledger-failed' && !evidence.steps.some((s: EvidenceStep) => s.layer === 'ledger-failed' && s.pollStatus === 'FAILED')) {

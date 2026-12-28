@@ -73,6 +73,14 @@ export function App() {
   }, []);
 
   useEffect(() => {
+    const heading = document.querySelector<HTMLElement>('.task-column h1, .task-column h2');
+    if (heading) {
+      heading.setAttribute('tabindex', '-1');
+      heading.focus({ preventScroll: true });
+    }
+  }, [snapshot?.phase]);
+
+  useEffect(() => {
     if (!loaded || !snapshot?.endLedger) return;
     if (!['ready', 'collecting', 'authorized'].includes(snapshot.phase)) return;
     const timer = window.setInterval(() => { void loaded.session.refreshLedger(); }, 5000);
@@ -216,14 +224,16 @@ export function App() {
               onWithdraw={() => void run(() => session.withdraw())}
               onSubmit={() => void run(() => session.submit())}
             />
-            <Outcome
+            {!['ready', 'preparing', 'collecting', 'authorized'].includes(phase) && <Outcome
               snapshot={snapshot}
               issued={issued}
               busy={busy}
               onCheckStatus={() => void run(() => session.checkStatus())}
               onRefresh={() => void run(async () => { await session.refreshCurrent(); })}
               onReset={() => { setActionError(null); try { session.reset(); } catch (error) { setActionError(error instanceof Error ? error.message : 'Could not start a fresh case.'); } }}
-            />
+              onRetry={() => void run(() => session.retryPreSend())}
+              canRetry={session.canRetryPreSend}
+            />}
             {actionError && <div className="action-error"><StatusNotice message={actionError} /></div>}
           </div>
         </div>

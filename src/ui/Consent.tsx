@@ -64,7 +64,7 @@ export function Consent({ snapshot, issued, onPrepare, onApprove, onDecline, onW
                 {status === 'waiting' && phase === 'collecting' && (
                   <div className="button-row">
                     <button type="button" className="secondary-button" onClick={() => onApprove(role)} disabled={busy}>{roleCopy[role].action}</button>
-                    <button type="button" className="text-button danger" onClick={() => onDecline(role)} disabled={busy}>Decline</button>
+                    <button type="button" className="text-button danger" aria-label={`Decline as ${roleCopy[role].label}`} onClick={() => onDecline(role)} disabled={busy}>Decline</button>
                   </div>
                 )}
               </li>

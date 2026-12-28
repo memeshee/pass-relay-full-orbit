@@ -1,14 +1,20 @@
 import { expect, test } from '@playwright/test';
+import { openUpgrade } from './helpers';
 
 test('quote makes the 5% 60/62 difference and independent budget explicit', async ({ page }) => {
-  await page.goto('/#upgrade', { waitUntil: 'networkidle', timeout: 60_000 });
-  await expect(page.getByRole('heading', { name: 'Move up to VIP' })).toBeVisible({ timeout: 60_000 });
+  await openUpgrade(page);
+  await expect(page.getByRole('heading', { name: 'Move up to VIP' })).toBeVisible();
   await page.getByRole('button', { name: 'Change the offers' }).click();
   await page.locator('#profile').selectOption('1');
   await page.locator('#extra-max').fill('60');
   await expect(page.locator('.quote-message')).toContainText('need 62');
   await expect(page.getByRole('button', { name: 'Set up this exchange' })).toBeDisabled();
   await expect(page.locator('#upgrader-budget')).toHaveValue('62');
+  await page.locator('#extra-max').fill('');
+  await expect(page.getByRole('button', { name: 'Set up this exchange' })).toBeDisabled();
+  await page.locator('#extra-max').pressSequentially('60.2');
+  await expect(page.locator('#extra-max')).toHaveValue('60.2');
+  await expect(page.getByRole('button', { name: 'Set up this exchange' })).toBeDisabled();
   await page.locator('#extra-max').fill('62');
   await expect(page.getByRole('button', { name: 'Set up this exchange' })).toBeEnabled();
   await expect(page.locator('.fee-detail')).toContainText('95');
@@ -20,6 +26,10 @@ test('quote makes the 5% 60/62 difference and independent budget explicit', asyn
   await page.locator('#profile').selectOption('2');
   await expect(page.locator('.price-lines .total')).toContainText('975');
   await expect(page.getByRole('button', { name: 'Set up this exchange' })).toBeEnabled();
+  await page.locator('#profile').selectOption('4');
+  await expect(page.locator('.quote-message')).toContainText('not yet open');
+  await expect(page.getByRole('button', { name: 'Set up this exchange' })).toBeDisabled();
+  await page.locator('#profile').selectOption('0');
   await page.locator('#extra-max').fill('abc');
   await expect(page.getByRole('alert')).toContainText('plain amount');
 });

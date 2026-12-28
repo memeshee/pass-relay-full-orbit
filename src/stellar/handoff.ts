@@ -6,6 +6,7 @@ import { fundHostWithRetry, getAccountWithRetry, TESTNET } from './network';
 import type { NetworkManifest } from './read';
 import { assertFeeWithinCap, replaceAuth, simulateEnforce, simulateRecord, submitWithRetry, TEST_OPERATION_FEE_CAP, type PollResult } from './submit';
 import { buildDealArgs, settlementGrants, withdrawalGrant, type DealArgs, type Specs } from '../run/exchange';
+import { defaultTermsFor, profileFor } from '../domain/match';
 
 export type HandoffRole = 'buyer' | 'seller';
 export const MAX_HANDOFF_BYTES = 24 * 1024;
@@ -221,11 +222,15 @@ export async function createExternalCase(
   buyerAddress: string,
   sellerAddress: string,
   baseReserve: number,
-  buyerBudget = 400_000_000n,
-  upgraderBudget = 600_000_000n,
+  buyerBudget?: bigint,
+  upgraderBudget?: bigint,
 ): Promise<HostCase> {
+  if (![0, 1, 2].includes(profile)) throw new HandoffError('This profile is unavailable for a fresh exchange. Choose no royalty, 5% royalty or the independent price example.');
   requireAddress(buyerAddress, 'buyer address');
   requireAddress(sellerAddress, 'seller address');
+  const defaults = defaultTermsFor(profileFor(profile));
+  const buyerFunding = buyerBudget ?? defaults.buyerBudget;
+  const upgraderFunding = upgraderBudget ?? defaults.upgraderBudget;
   if (buyerAddress === sellerAddress) throw new HandoffError('Buyer and seller must be different temporary accounts.');
   const host = Keypair.random();
   const upgrader = Keypair.random();
@@ -246,7 +251,7 @@ export async function createExternalCase(
   const now = Math.floor(Date.now() / 1000);
   const builder = new TransactionBuilder(account, { fee: '10000', networkPassphrase: TESTNET.passphrase }).setTimebounds(now - 5, now + 90);
   for (const [destination, stroops] of [
-    [buyerAddress, base + buyerBudget], [sellerAddress, base], [upgrader.publicKey(), base + upgraderBudget], [organizer.publicKey(), base], [expense.publicKey(), base + 50_000_000n],
+    [buyerAddress, base + buyerFunding], [sellerAddress, base], [upgrader.publicKey(), base + upgraderFunding], [organizer.publicKey(), base], [expense.publicKey(), base + 50_000_000n],
   ] as const) {
     builder.addOperation(Operation.createAccount({ destination, startingBalance: stroopsToXlm(stroops) }));
   }
@@ -273,7 +278,7 @@ export interface PreparedHost {
 
 export async function prepareHostSettlement(server: rpc.Server, manifest: NetworkManifest, specs: Specs, hostCase: HostCase, endLedger: number): Promise<PreparedHost> {
   const deal = buildDealArgs(hostCase.issued, endLedger);
-  const tx = await buildSourceCall(server, hostCase.host.publicKey(), specs.relay, manifest.relay.id, 'settle', { deal }, endLedger);
+  const tx = await buildSourceCall(server, hostCase.host.publicKey(), specs.relay, manifest.relay.id, 'settle', { deal }, endLedger, 900);
   const sim = await simulateRecord(server, tx);
   const entries = sim.result?.auth ?? [];
   const grants = settlementGrants(manifest, specs, deal);

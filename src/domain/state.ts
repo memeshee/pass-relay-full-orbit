@@ -47,6 +47,7 @@ export interface SessionSnapshot {
   receipt?: unknown;
   current?: CaseStateView;
   staleHistory?: boolean;
+  readError?: string;
 }
 
 export function initialSnapshot(quote: MatchResult): SessionSnapshot {
@@ -69,13 +70,15 @@ export type SessionAction =
   | { type: 'withdrawing'; hash: string }
   | { type: 'confirming' }
   | { type: 'confirmed'; ledger?: number; feeCharged?: string; current?: CaseStateView }
+  | { type: 'current-read'; current?: CaseStateView; error?: string }
+  | { type: 'retry-ready' }
   | { type: 'failed'; error: string; hash?: string; current?: CaseStateView }
   | { type: 'unknown'; error: string; hash?: string }
   | { type: 'withdrawn'; current?: CaseStateView; hash?: string; ledger?: number }
   | { type: 'expired'; error?: string }
   | { type: 'superseded'; quote: MatchResult };
 
-const cleared: Pick<SessionSnapshot, 'event' | 'endLedger' | 'hash' | 'ledger' | 'feeCharged' | 'error' | 'receipt' | 'current' | 'staleHistory'> = {};
+const cleared: Pick<SessionSnapshot, 'event' | 'endLedger' | 'hash' | 'ledger' | 'feeCharged' | 'error' | 'receipt' | 'current' | 'staleHistory' | 'readError'> = {};
 
 export function reduce(state: SessionSnapshot, action: SessionAction): SessionSnapshot {
   switch (action.type) {
@@ -116,7 +119,12 @@ export function reduce(state: SessionSnapshot, action: SessionAction): SessionSn
       return { ...state, phase: 'confirming' };
     case 'confirmed':
       if (!['confirming', 'sending', 'unknown'].includes(state.phase)) return state;
-      return { ...state, phase: 'settled', ledger: action.ledger, feeCharged: action.feeCharged, current: action.current, error: undefined };
+      return { ...state, phase: 'settled', ledger: action.ledger, feeCharged: action.feeCharged, current: action.current, error: undefined, readError: undefined };
+    case 'current-read':
+      return { ...state, current: action.current ?? state.current, readError: action.error };
+    case 'retry-ready':
+      if (state.phase !== 'failed' || state.hash) return state;
+      return { ...state, phase: 'authorized', error: undefined, readError: undefined };
     case 'failed':
       if (!['sending', 'confirming', 'withdrawing', 'unknown', 'ready', 'preparing', 'issuing', 'collecting', 'authorized'].includes(state.phase)) return state;
       return { ...state, phase: 'failed', error: action.error, hash: action.hash ?? state.hash, current: action.current };

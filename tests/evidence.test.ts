@@ -78,6 +78,10 @@ describe('independent accounting oracle', () => {
     expect(verifyCaseEvidence(missingReceipt).ok).toBe(false);
     const duplicateSigner = linkedEvidence(); duplicateSigner.actors.seller = buyer;
     expect(verifyCaseEvidence(duplicateSigner).ok).toBe(false);
+    const transportRefusal = linkedEvidence();
+    transportRefusal.id = '01'; transportRefusal.profile = 0; transportRefusal.route = 'buy-first'; transportRefusal.steps = [{ name: 'buy-vip-first', layer: 'simulated-rejection', error: 'fetch failed' }];
+    transportRefusal.after = transportRefusal.before;
+    expect(verifyCaseEvidence(transportRefusal).ok).toBe(false);
   });
 
   it('rejects a substituted transaction id or an unavailable required outcome', () => {
