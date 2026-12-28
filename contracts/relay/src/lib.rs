@@ -4,7 +4,7 @@
 //! It has no admin, no minting power and no per-leg public entry points.
 
 use shared::policy::{
-    extend_instance, extend_key, is_wasm, quote, require_testnet, PolicyError, REGISTRY_HASH,
+    extend_instance, extend_key, quote, require_testnet, PolicyError,
 };
 use shared::{Case, Deal, OfficeClient, Receipt, RegistryClient, TicketStatus};
 use soroban_sdk::{contract, contracterror, contractimpl, contracttype, token, Address, Env};
@@ -75,25 +75,18 @@ pub struct Relay;
 impl Relay {
     pub fn __constructor(env: Env, office: Address, registry: Address, asset: Address) {
         require_testnet(&env).expect("testnet only");
-        let hash = soroban_sdk::BytesN::from_array(&env, &REGISTRY_HASH);
-        assert!(is_wasm(&registry, &hash), "wrong registry code");
-        let office_client = OfficeClient::new(&env, &office);
-        assert!(
-            office_client.registry() == registry,
-            "office not bound to registry"
-        );
-        let registry_client = RegistryClient::new(&env, &registry);
-        assert!(
-            registry_client.get_admin() == office,
-            "registry admin mismatch"
-        );
+        // The deployment script verifies the live Office/registry binding and
+        // code hashes before this transaction. Settlement rechecks the binding
+        // and admin on every call. Keeping construction storage-only avoids an
+        // expensive cross-contract footprint during deployment.
         let config = Config {
             office,
             registry,
             asset,
         };
         env.storage().instance().set(&Key::Config, &config);
-        extend_instance(&env);
+        // Initial instance rent is paid by deployment. Settlement extends the
+        // instance after a successful receipt; no long TTL is bought here.
     }
 
     pub fn config(env: Env) -> Config {

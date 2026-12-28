@@ -1,0 +1,153 @@
+import { Keypair, Operation, rpc, Transaction, TransactionBuilder } from '@stellar/stellar-sdk';
+import { buildInvokeOperation, decodeResult, type Spec } from './codec';
+import { TESTNET } from './network';
+import { assertFeeWithinCap, pollTransaction, submitOnce, type PollResult } from './submit';
+
+export interface ActorSet {
+  host: Keypair;
+  buyer: Keypair;
+  upgrader: Keypair;
+  seller: Keypair;
+  organizer: Keypair;
+  expense: Keypair;
+}
+
+export interface IssuedCase {
+  event: bigint;
+  ga: Uint8Array;
+  vip: Uint8Array;
+  host: string;
+  buyer: string;
+  upgrader: string;
+  seller: string;
+  organizer: string;
+  profile: number;
+  ga_face: bigint;
+  vip_face: bigint;
+  royalty: number;
+  cap_bps: number;
+  from: bigint;
+  until: bigint;
+}
+
+export function stroopsToXlm(stroops: bigint): string {
+  const whole = stroops / 10_000_000n;
+  const frac = (stroops % 10_000_000n).toString().padStart(7, '0').replace(/0+$/, '');
+  return frac ? `${whole}.${frac}` : whole.toString();
+}
+
+export function buildSourceCall(
+  server: rpc.Server,
+  sourceAddress: string,
+  spec: Spec,
+  contractId: string,
+  method: string,
+  args: Record<string, unknown>,
+  endLedger?: number,
+): Promise<Transaction> {
+  return server.getAccount(sourceAddress).then((account) => {
+    const now = Math.floor(Date.now() / 1000);
+    const builder = new TransactionBuilder(account, { fee: '100', networkPassphrase: TESTNET.passphrase })
+      .addOperation(buildInvokeOperation(spec, contractId, method, args))
+      .setTimebounds(now - 5, now + 90);
+    if (endLedger !== undefined) builder.setLedgerbounds(0, endLedger + 1);
+    return builder.build();
+  });
+}
+
+export interface SourceCallOutcome {
+  hash: string;
+  ledger: number;
+  feeCharged: string;
+  retval?: unknown;
+  poll: PollResult;
+}
+
+/** Submit a call whose only required authorization is the transaction source account. */
+export async function sendSourceCall(
+  server: rpc.Server,
+  signer: Keypair,
+  spec: Spec,
+  contractId: string,
+  method: string,
+  args: Record<string, unknown>,
+  endLedger?: number,
+  cap: bigint = 10_000_000n,
+): Promise<SourceCallOutcome> {
+  const tx = await buildSourceCall(server, signer.publicKey(), spec, contractId, method, args, endLedger);
+  const sim = await server.simulateTransaction(tx, undefined, 'enforce', true);
+  if (rpc.Api.isSimulationError(sim)) throw new Error(`Simulation refused ${method}: ${sim.error.slice(0, 300)}`);
+  if (rpc.Api.isSimulationRestore(sim) || !rpc.Api.isSimulationSuccess(sim)) throw new Error(`Simulation for ${method} was inconclusive.`);
+  const assembled = rpc.assembleTransaction(tx, sim).build();
+  assertFeeWithinCap(assembled, cap);
+  assembled.sign(signer);
+  const receipt = await submitOnce(server, assembled);
+  const polled = await pollTransaction(server, receipt.hash, { timeoutMs: 60_000 });
+  if (polled.status !== 'SUCCESS') {
+    throw new Error(`${method} transaction ${receipt.hash} did not confirm: ${receipt.sendStatus} ${receipt.error ?? polled.status}`);
+  }
+  return {
+    hash: receipt.hash,
+    ledger: polled.ledger ?? 0,
+    feeCharged: polled.feeCharged ?? '0',
+    retval: sim.result?.retval,
+    poll: polled,
+  };
+}
+
+export async function createActors(
+  server: rpc.Server,
+  host: Keypair,
+  funds: { buyerStroops: bigint; upgraderBudgetStroops: bigint; baseReserve: number },
+): Promise<{ actors: ActorSet; hash: string; ledger: number; feeCharged: string }> {
+  const actors: ActorSet = {
+    host,
+    buyer: Keypair.random(),
+    upgrader: Keypair.random(),
+    seller: Keypair.random(),
+    organizer: Keypair.random(),
+    expense: Keypair.random(),
+  };
+  const base = BigInt(2 * funds.baseReserve);
+  const amounts: Array<[Keypair, bigint]> = [
+    [actors.buyer, base + funds.buyerStroops],
+    [actors.upgrader, base + funds.upgraderBudgetStroops],
+    [actors.seller, base],
+    [actors.organizer, base],
+    [actors.expense, base + 50_000_000n],
+  ];
+  const account = await server.getAccount(host.publicKey());
+  const now = Math.floor(Date.now() / 1000);
+  const builder = new TransactionBuilder(account, { fee: '100', networkPassphrase: TESTNET.passphrase }).setTimebounds(now - 5, now + 90);
+  for (const [actor, stroops] of amounts) {
+    builder.addOperation(Operation.createAccount({ destination: actor.publicKey(), startingBalance: stroopsToXlm(stroops) }));
+  }
+  const tx = builder.build();
+  tx.sign(host);
+  const receipt = await submitOnce(server, tx);
+  const poll = await pollTransaction(server, receipt.hash, { timeoutMs: 60_000 });
+  if (poll.status !== 'SUCCESS') {
+    throw new Error(`Funding accounts failed: ${receipt.sendStatus} ${receipt.error ?? poll.status} (${receipt.hash})`);
+  }
+  return { actors, hash: receipt.hash, ledger: poll.ledger ?? 0, feeCharged: poll.feeCharged ?? '0' };
+}
+
+export async function issueCase(
+  server: rpc.Server,
+  officeId: string,
+  officeSpec: Spec,
+  actors: ActorSet,
+  profile: number,
+): Promise<{ case: IssuedCase; hash: string; ledger: number; feeCharged: string }> {
+  const result = await sendSourceCall(server, actors.host, officeSpec, officeId, 'issue', {
+    host: actors.host.publicKey(),
+    buyer: actors.buyer.publicKey(),
+    upgrader: actors.upgrader.publicKey(),
+    seller: actors.seller.publicKey(),
+    organizer: actors.organizer.publicKey(),
+    profile,
+  });
+  if (!result.retval) throw new Error('Issue simulation returned no case.');
+  const issued = decodeResult(officeSpec, 'issue', result.retval as never) as IssuedCase;
+  return { case: issued, hash: result.hash, ledger: result.ledger, feeCharged: result.feeCharged };
+}
