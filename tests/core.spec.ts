@@ -60,8 +60,10 @@ async function approveAndSettle(page: Page): Promise<{ hash: string; event: stri
     for (let attempt = 1; attempt <= 8 && !(await settled.isVisible()); attempt += 1) {
       (observed.misses as string[]).push(`settlement ${hashText} was unconfirmed; read-only status check ${attempt}`);
       writeObserved();
-      await page.getByRole('button', { name: 'Check status' }).click();
+      const check = page.getByRole('button', { name: 'Check status' });
+      if (await check.isVisible() && await check.isEnabled()) await check.click({ timeout: 5_000 }).catch(() => undefined);
       await page.waitForTimeout(3_000);
+      if (await settled.isVisible()) break;
     }
   }
   if (!(await settled.isVisible())) throw new Error('Settlement did not confirm after read-only status checks.');
@@ -120,7 +122,18 @@ test('core journey: live linked settlement, changed fee cap and withdrawal', asy
   await startCase(page);
   await page.getByRole('button', { name: 'Have the VIP seller withdraw' }).waitFor({ timeout: 180_000 });
   await page.getByRole('button', { name: 'Have the VIP seller withdraw' }).click();
-  await page.getByRole('heading', { name: /VIP was withdrawn/ }).waitFor({ timeout: 180_000 });
+  const withdrawn = page.getByRole('heading', { name: /VIP was withdrawn/ });
+  const withdrawUnknown = page.getByRole('heading', { name: 'We can’t confirm the exchange yet.' });
+  await Promise.race([withdrawn.waitFor({ timeout: 120_000 }), withdrawUnknown.waitFor({ timeout: 120_000 })]);
+  for (let attempt = 1; attempt <= 8 && !(await withdrawn.isVisible()); attempt += 1) {
+    const hashText = await page.locator('.hash-line code').first().innerText().catch(() => 'unknown hash');
+    (observed.misses as string[]).push(`withdrawal ${hashText} was unconfirmed; read-only status check ${attempt}`);
+    writeObserved();
+    const check = page.getByRole('button', { name: 'Check status' });
+    if (await check.isVisible() && await check.isEnabled()) await check.click({ timeout: 5_000 }).catch(() => undefined);
+    await page.waitForTimeout(3_000);
+  }
+  if (!(await withdrawn.isVisible())) throw new Error('Withdrawal did not confirm after read-only status checks.');
   const withdrawHref = await page.getByRole('link', { name: 'View withdrawal transaction' }).getAttribute('href');
   const withdrawHash = withdrawHref?.match(/\/tx\/([0-9a-f]{64})/)?.[1];
   if (!withdrawHash) throw new Error('Withdrawal did not expose a transaction hash.');

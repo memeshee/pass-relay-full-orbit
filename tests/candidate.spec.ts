@@ -34,8 +34,10 @@ test('candidate smoke: fresh linked grant, fee-cap change, seller decline, proof
   const unknown = page.getByRole('heading', { name: 'We can’t confirm the exchange yet.' });
   await Promise.race([settled.waitFor({ timeout: 120_000 }), unknown.waitFor({ timeout: 120_000 })]);
   for (let i = 0; i < 8 && !(await settled.isVisible()); i += 1) {
-    await page.getByRole('button', { name: 'Check status' }).click();
+    const check = page.getByRole('button', { name: 'Check status' });
+    if (await check.isVisible() && await check.isEnabled()) await check.click({ timeout: 5_000 }).catch(() => undefined);
     await page.waitForTimeout(3_000);
+    if (await settled.isVisible()) break;
   }
   await expect(settled).toBeVisible({ timeout: 30_000 });
   const txHref = await page.getByRole('link', { name: 'View transaction' }).getAttribute('href');
