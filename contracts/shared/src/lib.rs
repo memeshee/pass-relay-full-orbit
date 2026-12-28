@@ -1,8 +1,8 @@
 #![no_std]
 //! Shared public types, the pinned third-party registry interface, and policy checks.
 
-pub mod registry;
 pub mod policy;
+pub mod registry;
 
 pub use registry::{
     Client as RegistryClient, Error as RegistryError, EventInfo, Ticket, TicketStatus,
@@ -78,8 +78,19 @@ pub struct Hold {
 #[contractclient(name = "OfficeClient")]
 pub trait OfficeInterface {
     fn registry(env: Env) -> Address;
+    fn bind(env: Env, registry: Address);
+    fn issue(
+        env: Env,
+        host: Address,
+        buyer: Address,
+        upgrader: Address,
+        seller: Address,
+        organizer: Address,
+        profile: u32,
+    ) -> Case;
     fn get_case(env: Env, event: u64) -> Case;
     fn withdrawn(env: Env, event: u64) -> bool;
     fn eligible(env: Env, event: u64, ticket: BytesN<32>, holder: Address) -> bool;
+    fn admit(env: Env, event: u64, ticket: BytesN<32>, holder: Address);
     fn withdraw(env: Env, event: u64);
 }

@@ -62,7 +62,9 @@ pub fn extend_instance(env: &Env) {
 }
 
 pub fn extend_key<K: soroban_sdk::IntoVal<Env, soroban_sdk::Val>>(env: &Env, key: &K) {
-    env.storage().persistent().extend_ttl(key, THRESHOLD, TARGET);
+    env.storage()
+        .persistent()
+        .extend_ttl(key, THRESHOLD, TARGET);
 }
 
 /// Exact, checked seller-side royalties for a linked exchange.

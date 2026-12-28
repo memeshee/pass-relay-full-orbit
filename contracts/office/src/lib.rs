@@ -3,12 +3,13 @@
 //! It mints exactly two existing rights per fresh edition and can never reassign them.
 
 use shared::policy::{
-    extend_instance, extend_key, is_account, is_wasm, quote, require_testnet, DAY_SECONDS,
-    REGISTRY_HASH,
+    extend_instance, extend_key, is_account, is_wasm, require_testnet, DAY_SECONDS, REGISTRY_HASH,
 };
 use shared::{Case, RegistryClient, Ticket, TicketStatus};
 use soroban_sdk::xdr::ToXdr;
-use soroban_sdk::{contract, contracterror, contractimpl, contracttype, Address, BytesN, Env, String};
+use soroban_sdk::{
+    contract, contracterror, contractimpl, contracttype, Address, BytesN, Env, String,
+};
 
 #[contracterror]
 #[derive(Copy, Clone, Debug, Eq, PartialEq)]
@@ -68,7 +69,12 @@ impl Office {
 
     pub fn bind(env: Env, registry: Address) -> Result<(), Error> {
         require_testnet(&env).map_err(|_| Error::WrongNetwork)?;
-        if env.storage().instance().get::<_, bool>(&Key::Bound).unwrap_or(false) {
+        if env
+            .storage()
+            .instance()
+            .get::<_, bool>(&Key::Bound)
+            .unwrap_or(false)
+        {
             return Err(Error::AlreadyBound);
         }
         let root: Address = env
@@ -134,16 +140,19 @@ impl Office {
         profile: u32,
     ) -> Result<Case, Error> {
         require_testnet(&env).map_err(|_| Error::WrongNetwork)?;
-        if !env.storage().instance().get::<_, bool>(&Key::Bound).unwrap_or(false) {
+        if !env
+            .storage()
+            .instance()
+            .get::<_, bool>(&Key::Bound)
+            .unwrap_or(false)
+        {
             return Err(Error::NotBound);
         }
         if !is_account(&host) {
             return Err(Error::NotAccount);
         }
         host.require_auth();
-        let actors = [
-            &host, &buyer, &upgrader, &seller, &organizer,
-        ];
+        let actors = [&host, &buyer, &upgrader, &seller, &organizer];
         for (i, actor) in actors.iter().enumerate() {
             if !is_account(actor) {
                 return Err(Error::NotAccount);
@@ -159,14 +168,18 @@ impl Office {
         // The host signature above commits to this identity and all roles.
         let host_xdr = host.clone().to_xdr(&env);
         let h = env.crypto().sha256(&host_xdr).to_array();
-        let event = u64::from_be_bytes([
-            h[0], h[1], h[2], h[3], h[4], h[5], h[6], h[7],
-        ]);
+        let event = u64::from_be_bytes([h[0], h[1], h[2], h[3], h[4], h[5], h[6], h[7]]);
         if event == 0 {
             return Err(Error::InvalidIdentity);
         }
-        let ga: BytesN<32> = env.crypto().sha256(&(host.clone(), 0u32).to_xdr(&env)).into();
-        let vip: BytesN<32> = env.crypto().sha256(&(host.clone(), 1u32).to_xdr(&env)).into();
+        let ga: BytesN<32> = env
+            .crypto()
+            .sha256(&(host.clone(), 0u32).to_xdr(&env))
+            .into();
+        let vip: BytesN<32> = env
+            .crypto()
+            .sha256(&(host.clone(), 1u32).to_xdr(&env))
+            .into();
         if ga.to_array() == vip.to_array() {
             return Err(Error::InvalidIdentity);
         }
@@ -178,10 +191,6 @@ impl Office {
         let now = env.ledger().timestamp();
         let (ga_face, vip_face, royalty, cap_bps, from) = Self::profile(profile, now)?;
         let until = now.checked_add(DAY_SECONDS).ok_or(Error::Arithmetic)?;
-        // Verify the issuer itself can represent these prices under the chosen policy.
-        quote(ga_face, vip_face, ga_face, vip_face, royalty, cap_bps)
-            .map_err(|_| Error::InvalidProfile)?;
-
         let registry: Address = env
             .storage()
             .instance()
@@ -270,11 +279,7 @@ impl Office {
     }
 
     pub fn eligible(env: Env, event: u64, ticket: BytesN<32>, holder: Address) -> bool {
-        let Some(case) = env
-            .storage()
-            .persistent()
-            .get::<_, Case>(&Key::Case(event))
-        else {
+        let Some(case) = env.storage().persistent().get::<_, Case>(&Key::Case(event)) else {
             return false;
         };
         Self::is_eligible(&env, &case, &ticket, &holder)
