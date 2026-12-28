@@ -18,7 +18,7 @@ import {
   type RoleGrant,
 } from '../src/stellar/auth';
 import { encodeArgs, hexToBytes, loadSpec, bytesToHex, type Spec } from '../src/stellar/codec';
-import { assertFeeWithinCap, pollTransaction, replaceAuth, simulateEnforce, simulateRecord, submitOnce } from '../src/stellar/submit';
+import { assertFeeWithinCap, pollTransaction, replaceAuth, simulateEnforce, simulateRecord, submitOnce, TEST_OPERATION_FEE_CAP } from '../src/stellar/submit';
 import { buildSourceCall, createActors, issueCase, type ActorSet, type IssuedCase } from '../src/stellar/issue';
 import { manifestFromJson, readAccount, readContract, readSacBalance, type NetworkManifest } from '../src/stellar/read';
 
@@ -173,7 +173,7 @@ async function prepareSettlement(
   const withAuth = replaceAuth(tx, signed).build();
   const enforced = await simulateEnforce(server, withAuth);
   const assembled = rpc.assembleTransaction(withAuth, enforced).build();
-  assertFeeWithinCap(assembled);
+  assertFeeWithinCap(assembled, TEST_OPERATION_FEE_CAP);
   return { prepared: assembled, simLedger: sim.latestLedger, grants, preview: { signerCount: signed.length, entryAddresses: [...byAddress.keys()] } };
 }
 
@@ -202,7 +202,7 @@ async function prepareWithdrawal(
   const withAuth = replaceAuth(tx, [signed]).build();
   const enforced = await simulateEnforce(server, withAuth);
   const assembled = rpc.assembleTransaction(withAuth, enforced).build();
-  assertFeeWithinCap(assembled);
+  assertFeeWithinCap(assembled, TEST_OPERATION_FEE_CAP);
   assembled.sign(actors.expense);
   return assembled;
 }

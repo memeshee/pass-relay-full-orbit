@@ -1,7 +1,8 @@
 import { Keypair, Operation, rpc, Transaction, TransactionBuilder } from '@stellar/stellar-sdk';
 import { buildInvokeOperation, decodeResult, type Spec } from './codec';
 import { TESTNET } from './network';
-import { assertFeeWithinCap, pollTransaction, submitOnce, type PollResult } from './submit';
+import { assertFeeWithinCap, pollTransaction, replaceAuth, submitOnce, TEST_OPERATION_FEE_CAP, type PollResult } from './submit';
+import { signRoleEntry } from './auth';
 
 export interface ActorSet {
   host: Keypair;
@@ -72,13 +73,26 @@ export async function sendSourceCall(
   method: string,
   args: Record<string, unknown>,
   endLedger?: number,
-  cap: bigint = 10_000_000n,
+  cap: bigint = TEST_OPERATION_FEE_CAP,
 ): Promise<SourceCallOutcome> {
   const tx = await buildSourceCall(server, signer.publicKey(), spec, contractId, method, args, endLedger);
-  const sim = await server.simulateTransaction(tx, undefined, 'enforce', true);
+  const record = await server.simulateTransaction(tx, undefined, 'record', true);
+  if (rpc.Api.isSimulationError(record)) throw new Error(`Simulation refused ${method}: ${record.error.slice(0, 300)}`);
+  if (rpc.Api.isSimulationRestore(record) || !rpc.Api.isSimulationSuccess(record)) throw new Error(`Simulation for ${method} was inconclusive.`);
+  const entries = record.result?.auth ?? [];
+  const preparedEntries = [];
+  for (const entry of entries) {
+    if (entry.credentials.type === 'sorobanCredentialsSourceAccount') {
+      preparedEntries.push(entry);
+    } else {
+      preparedEntries.push(await signRoleEntry(entry, signer, record.latestLedger + 60));
+    }
+  }
+  const withAuth = preparedEntries.length > 0 ? replaceAuth(tx, preparedEntries).build() : tx;
+  const sim = await server.simulateTransaction(withAuth, undefined, 'enforce', true);
   if (rpc.Api.isSimulationError(sim)) throw new Error(`Simulation refused ${method}: ${sim.error.slice(0, 300)}`);
   if (rpc.Api.isSimulationRestore(sim) || !rpc.Api.isSimulationSuccess(sim)) throw new Error(`Simulation for ${method} was inconclusive.`);
-  const assembled = rpc.assembleTransaction(tx, sim).build();
+  const assembled = rpc.assembleTransaction(withAuth, sim).build();
   assertFeeWithinCap(assembled, cap);
   assembled.sign(signer);
   const receipt = await submitOnce(server, assembled);

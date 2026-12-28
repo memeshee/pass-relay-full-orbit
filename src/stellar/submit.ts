@@ -3,6 +3,8 @@ import { bytesToHex } from './codec';
 
 export const MAX_BID_STROOPS = 10_000n;
 export const MAX_FEE_STROOPS = 10_000_000n;
+/** Testnet-only cap for issuance/settlement: the pinned registry extends ticket TTL by 120 days, so Protocol 30 rent can exceed 1 test XLM. Never used for real funds. */
+export const TEST_OPERATION_FEE_CAP = 500_000_000n;
 
 export interface SubmissionReceipt {
   hash: string;
