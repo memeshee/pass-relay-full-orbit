@@ -77,18 +77,20 @@ async function verifyDeploymentCode(server: rpc.Server, id: string, expected: Ui
 
 async function main(): Promise<void> {
   const args = process.argv.slice(2);
-  if (args.includes('--full')) throw new Error('Desk is not built yet. Use --core for the T06 spike.');
   const server = new rpc.Server(TESTNET.rpcUrl);
   const snapshot = await assertNetwork(server);
   const revision = cleanRevision();
   const registryWasm = requireWasm(WASM.registry);
   const officeWasm = requireWasm(WASM.office);
   const relayWasm = requireWasm(WASM.relay);
+  const full = args.includes('--full');
+  const deskWasm = full ? requireWasm(WASM.desk) : undefined;
   if (hashWasm(registryWasm) !== '85e001a34f3f0acc8f93007a2e8945b26bedb5f19d0b3662b782ed9cb350acac') {
     throw new Error('Vendored Tickie registry digest does not match the pinned release.');
   }
   const officeSpec = loadSpec(officeWasm);
   const relaySpec = loadSpec(relayWasm);
+  const deskSpec = deskWasm ? loadSpec(deskWasm) : undefined;
   const registrySpec = loadSpec(registryWasm);
 
   const deployer = Keypair.random();
@@ -151,6 +153,14 @@ async function main(): Promise<void> {
     relayWasm,
     relaySpec.funcArgsToScVals('__constructor', { office: officeId, registry: registryId, asset: assetId }),
   );
+  let deskId: string | undefined;
+  if (full && deskWasm && deskSpec) {
+    deskId = await deploy(
+      'desk',
+      deskWasm,
+      deskSpec.funcArgsToScVals('__constructor', { office: officeId, registry: registryId, asset: assetId }),
+    );
+  }
 
   const manifest: NetworkManifest = {
     version: 1,
@@ -172,6 +182,7 @@ async function main(): Promise<void> {
     },
     office: { id: officeId, wasmSha256: sha256(officeWasm) },
     relay: { id: relayId, wasmSha256: sha256(relayWasm) },
+    ...(deskId && deskWasm ? { desk: { id: deskId, wasmSha256: sha256(deskWasm) } } : {}),
     asset: { id: assetId, kind: 'native-sac' },
     configs: {
       officeRegistry: registryId,
@@ -183,7 +194,7 @@ async function main(): Promise<void> {
   };
   mkdirSync('public', { recursive: true });
   writeFileSync('public/network.json', `${JSON.stringify(manifest, null, 2)}\n`);
-  console.log(`Deployed office=${officeId} registry=${registryId} relay=${relayId}`);
+  console.log(`Deployed office=${officeId} registry=${registryId} relay=${relayId}${deskId ? ` desk=${deskId}` : ''}`);
   console.log(`Wrote public/network.json (source ${revision.slice(0, 7)}). No deployment secret was retained.`);
 }
 
