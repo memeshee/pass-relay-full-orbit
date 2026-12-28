@@ -37,7 +37,7 @@ async function main(): Promise<void> {
     baseUrl = readFileSync('.out/live-url.txt', 'utf8').trim();
     if (!/^https:\/\/[a-z0-9.-]+\.vercel\.app$/.test(baseUrl)) throw new Error('The live URL is not an HTTPS Vercel deployment.');
   }
-  const uiOut = stage === 'core' || liveIndex >= 0 ? `.runs/ui/${stage}.json` : `public/evidence/${stage}/ui.json`;
+  const uiOut = ['core', 'candidate'].includes(stage) || liveIndex >= 0 ? `.runs/ui/${stage}.json` : `public/evidence/${stage}/ui.json`;
   mkdirSync(dirname(uiOut), { recursive: true });
   let preview: ReturnType<typeof spawn> | null = null;
   if (!baseUrl.startsWith('https://')) {
