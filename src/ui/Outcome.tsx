@@ -53,6 +53,7 @@ export function Outcome({ snapshot, issued, onCheckStatus, onRefresh, onReset, b
         <div className="button-row">
           <button type="button" className="primary-button" onClick={onRefresh} disabled={busy}>Check my pass</button>
           {txUrl && <a className="secondary-link" href={txUrl} target="_blank" rel="noreferrer">View transaction</a>}
+          <a className="secondary-link" href={`#proof/${hash}`}>Open public proof</a>
           <button type="button" className="text-button" onClick={() => void copyReceipt()}>Copy public receipt</button>
           <button type="button" className="text-button" onClick={onReset} disabled={busy}>Start a fresh case</button>
         </div>

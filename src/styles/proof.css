@@ -1,0 +1,18 @@
+/* Public evidence and proof surfaces. */
+.proof-page { max-width: 1040px; margin: 0 auto; padding: 56px var(--step-6) var(--step-12); }
+.proof-page h2 { font-size: 1.5rem; margin-top: var(--step-6); margin-bottom: var(--step-3); }
+.proof-banner { border-left: 3px solid var(--warning); background: var(--stock); padding: var(--step-4); margin: var(--step-5) 0; font-size: 0.9rem; }
+.proof-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; margin-top: var(--step-6); }
+.owner-grid { display: grid; gap: var(--step-2); }
+.owner-grid > div { border-bottom: 1px solid var(--rule); padding-bottom: var(--step-2); display: grid; gap: 3px; }
+.owner-grid span { font-family: var(--font-evidence); font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.step-list { list-style: none; padding: 0; margin: 0 0 var(--step-6); border-top: 1px solid var(--rule); }
+.step-list li { padding: var(--step-4) 0; border-bottom: 1px solid var(--rule); }
+.step-list p { margin: 5px 0 0; font-size: 0.82rem; color: var(--muted); overflow-wrap: anywhere; }
+.step-layer { font-family: var(--font-evidence); font-size: 0.68rem; color: var(--muted); margin-left: 6px; }
+.layer-ledger-failed, .layer-simulated-rejection { color: var(--error); }
+.layer-ledger-success { color: var(--success); }
+@media (max-width: 879px) {
+  .proof-page { padding: 24px var(--step-4) var(--step-8); }
+  .proof-columns { grid-template-columns: 1fr; gap: var(--step-8); }
+}

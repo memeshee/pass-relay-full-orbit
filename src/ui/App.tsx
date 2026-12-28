@@ -13,6 +13,8 @@ import { Consent } from './Consent';
 import { Outcome } from './Outcome';
 import { Pass } from './Pass';
 import { Join, HostSeparate, type LoadedForHandoff } from './Join';
+import { Proof } from './Proof';
+import './../styles/proof.css';
 import './../styles/pass.css';
 import './../styles/checkout.css';
 
@@ -103,6 +105,18 @@ export function App() {
       setBusy(false);
     }
   };
+
+  if (hash.startsWith('#proof/') || hash.startsWith('#case/')) {
+    const isHash = hash.startsWith('#proof/');
+    const value = hash.slice(isHash ? '#proof/'.length : '#case/'.length);
+    return (
+      <div className="app-frame">
+        <header className="site-header"><Brand /><div className="header-right"><span className="testnet-badge">Testnet · no real money</span><a className="compare-link" href="#upgrade">Try a case</a></div></header>
+        <main><Proof kind={isHash ? 'hash' : 'event'} value={value} /></main>
+        <footer className="site-footer"><span>Stellar Testnet · fictional Quarry Weekender passes</span><span>Original app code MIT · ticket registry credit in the repository</span></footer>
+      </div>
+    );
+  }
 
   if (loadError) {
     return (

@@ -72,6 +72,15 @@ test('three isolated browser contexts approve and settle, then a separate seller
   expect(horizon.ok()).toBeTruthy();
   expect((await horizon.json()).successful).toBe(true);
   await expect(host.locator('.status-line')).toContainText('Confirmed on Testnet');
+  const caseHref = await host.locator('a[href^="#case/"]').first().getAttribute('href');
+  expect(caseHref).toBeTruthy();
+  const proofContext = await browser.newContext({ viewport: { width: 1200, height: 900 } });
+  const proofPage = await proofContext.newPage();
+  await proofPage.goto(`/${caseHref}`, { waitUntil: 'networkidle', timeout: 60_000 });
+  await expect(proofPage.getByRole('heading', { name: 'Live Testnet case' })).toBeVisible({ timeout: 60_000 });
+  await expect(proofPage.locator('.proof-page')).toContainText('Linked settlement receipt: present');
+  await expect(proofPage.locator('.owner-grid')).toContainText('VIP-01 owner');
+  await proofContext.close();
 
   // Withdrawal journey on a fresh separate case: seller withdraws from its original tab.
   await host.getByRole('button', { name: 'Start another separate case' }).click();
