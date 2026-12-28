@@ -101,22 +101,28 @@ export async function readContract<T>(
 }
 
 export async function readAccount(server: rpc.Server, address: string): Promise<AccountView> {
-  const [entry, snapshot] = await Promise.all([server.getAccountEntry(address), assertNetwork(server)]);
-  const balance = BigInt(entry.balance);
-  // Native XLM minimum balance: (2 + subentries) * base reserve. Sponsorship and
-  // liabilities are not created by this fixture; reject accounts that have them.
-  if (entry.ext.type !== 'v0') {
-    throw new Error('Unsupported account extension; cannot establish spendable balance safely.');
-  }
-  const subentries = Number(entry.numSubEntries);
-  const reserve = BigInt(2 + subentries) * BigInt(snapshot.baseReserve);
-  const spendable = balance > reserve ? balance - reserve : 0n;
+  void server;
+  const snapshot = await assertNetwork(new rpc.Server(TESTNET.rpcUrl));
+  const response = await fetch(`${TESTNET.horizonUrl}/accounts/${address}`, { headers: { Accept: 'application/json' } });
+  if (!response.ok) throw new Error(`Horizon could not read account ${address.slice(0, 6)}… (${response.status}).`);
+  const account = (await response.json()) as {
+    balances: Array<{ asset_type: string; balance: string; selling_liabilities?: string }>;
+    subentry_count: number;
+    sequence: string;
+  };
+  const native = account.balances.find((item) => item.asset_type === 'native');
+  if (!native) throw new Error('Native balance missing from account record.');
+  const [whole, frac = ''] = native.balance.split('.');
+  const balance = BigInt(whole ?? '0') * 10_000_000n + BigInt(frac.padEnd(7, '0').slice(0, 7));
+  const liabilities = BigInt(Math.round(Number(native.selling_liabilities ?? '0') * 10_000_000));
+  const reserve = BigInt(2 + account.subentry_count) * BigInt(snapshot.baseReserve);
+  const spendable = balance > reserve + liabilities ? balance - reserve - liabilities : 0n;
   return {
     address,
     balanceStroops: balance.toString(),
     spendableStroops: spendable.toString(),
     reserveStroops: reserve.toString(),
-    sequence: entry.seqNum.toString(),
+    sequence: account.sequence,
   };
 }
 

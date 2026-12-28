@@ -270,8 +270,8 @@ async function runSpike(): Promise<void> {
   if (String(afterA.tickets.ga.owner) !== issuedA.case.buyer || String(afterA.tickets.vip.owner) !== issuedA.case.upgrader) {
     throw new Error('Post-settlement ownership does not match the agreement.');
   }
-  if (afterA.balances.buyer?.sac !== '0' || afterA.balances.upgrader?.sac !== '0' || afterA.balances.seller?.sac !== '1000000000' || afterA.balances.organizer?.sac !== '0') {
-    throw new Error('Post-settlement balances do not match 40/60/100.');
+  if (afterA.balances.buyer?.sac !== '10000000' || afterA.balances.upgrader?.sac !== '10000000' || afterA.balances.seller?.sac !== '1010000000' || afterA.balances.organizer?.sac !== '10000000') {
+    throw new Error('Post-settlement balances do not match the 40/60/100 test transfer plus base reserves.');
   }
 
   // Second fresh profile-0 edition: prepare a complete linked settlement, then
@@ -319,10 +319,10 @@ async function runSpike(): Promise<void> {
         checks: {
           gaOwner: String(afterA.tickets.ga.owner) === issuedA.case.buyer,
           vipOwner: String(afterA.tickets.vip.owner) === issuedA.case.upgrader,
-          buyerSpent40: beforeA.balances.buyer?.sac === '400000000' && afterA.balances.buyer?.sac === '0',
-          upgraderSpent60: beforeA.balances.upgrader?.sac === '600000000' && afterA.balances.upgrader?.sac === '0',
-          sellerReceived100: afterA.balances.seller?.sac === '1000000000',
-          organizerZero: afterA.balances.organizer?.sac === '0',
+          buyerSpent40: beforeA.balances.buyer?.sac === '410000000' && afterA.balances.buyer?.sac === '10000000',
+          upgraderSpent60: beforeA.balances.upgrader?.sac === '610000000' && afterA.balances.upgrader?.sac === '10000000',
+          sellerReceived100: afterA.balances.seller?.sac === '1010000000',
+          organizerUnchanged: afterA.balances.organizer?.sac === '10000000',
         },
       },
       withdrawal: {
@@ -353,6 +353,26 @@ async function runSpike(): Promise<void> {
   if (polledStale.status === 'SUCCESS') throw new Error('Stale linked transaction unexpectedly succeeded.');
 }
 
+function reviveCase(raw: Record<string, unknown>): IssuedCase {
+  return {
+    event: BigInt(raw.event as string),
+    ga: hexToBytes(raw.ga as string),
+    vip: hexToBytes(raw.vip as string),
+    host: raw.host as string,
+    buyer: raw.buyer as string,
+    upgrader: raw.upgrader as string,
+    seller: raw.seller as string,
+    organizer: raw.organizer as string,
+    profile: Number(raw.profile),
+    ga_face: BigInt(raw.ga_face as string),
+    vip_face: BigInt(raw.vip_face as string),
+    royalty: Number(raw.royalty),
+    cap_bps: Number(raw.cap_bps),
+    from: BigInt(raw.from as string),
+    until: BigInt(raw.until as string),
+  };
+}
+
 async function verifySpike(): Promise<void> {
   const raw = JSON.parse(readFileSync('public/evidence/spike.json', 'utf8'));
   const manifest = manifestFromJson(raw.manifest);
@@ -371,12 +391,14 @@ async function verifySpike(): Promise<void> {
     if (tx.status === 'NOT_FOUND') throw new Error(`Transaction ${txHash} is outside current RPC history.`);
   }
   const linked = raw.cases.linked;
-  const state = await readCaseState(server, manifest, reader, registrySpec, officeSpec, relaySpec, linked.case);
-  if (String(state.tickets.ga.owner) !== linked.case.buyer || String(state.tickets.vip.owner) !== linked.case.upgrader) throw new Error('Linked settlement ownership verification failed.');
-  if (state.balances.seller?.sac !== '1000000000' || state.balances.buyer?.sac !== '0' || state.balances.upgrader?.sac !== '0') throw new Error('Linked settlement balance verification failed.');
+  const linkedCase = reviveCase(linked.case);
+  const state = await readCaseState(server, manifest, reader, registrySpec, officeSpec, relaySpec, linkedCase);
+  if (String(state.tickets.ga.owner) !== linkedCase.buyer || String(state.tickets.vip.owner) !== linkedCase.upgrader) throw new Error('Linked settlement ownership verification failed.');
+  if (state.balances.seller?.sac !== '1010000000' || state.balances.buyer?.sac !== '10000000' || state.balances.upgrader?.sac !== '10000000' || state.balances.organizer?.sac !== '10000000') throw new Error('Linked settlement balance verification failed.');
   const stale = raw.cases.withdrawal;
-  const staleState = await readCaseState(server, manifest, reader, registrySpec, officeSpec, relaySpec, stale.case);
-  if (!staleState.withdrawn || String(staleState.tickets.ga.owner) !== stale.case.upgrader || String(staleState.tickets.vip.owner) !== stale.case.seller) throw new Error('Withdrawal/stale verification failed.');
+  const staleCase = reviveCase(stale.case);
+  const staleState = await readCaseState(server, manifest, reader, registrySpec, officeSpec, relaySpec, staleCase);
+  if (!staleState.withdrawn || String(staleState.tickets.ga.owner) !== staleCase.upgrader || String(staleState.tickets.vip.owner) !== staleCase.seller) throw new Error('Withdrawal/stale verification failed.');
   console.log('Spike verified: current Testnet ownership, balances, withdrawal and recorded stale outcome match public evidence.');
 }
 
