@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["contracts/shared"]
+members = ["contracts/shared", "contracts/office"]
 
 [workspace.package]
 version = "0.1.0"
@@ -9,7 +9,7 @@ license = "MIT"
 publish = false
 
 [workspace.dependencies]
-soroban-sdk = { version = "=30.0.0" }
+soroban-sdk = { version = "=30.0.0", features = ["hazmat-address"] }
 shared = { path = "contracts/shared" }
 
 [profile.release]
