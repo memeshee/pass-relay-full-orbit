@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 660" width="1120" height="660" role="img" aria-labelledby="title desc">
+  <title id="title">Pass Relay linked exchange: who gives up what, and when the GA can leave</title>
+  <desc id="desc">Three participants authorize one Relay call. The waiting buyer pays 40 test XLM, the upgrader adds 60 test XLM, and the VIP seller receives 100. Relay transfers the existing GA-01 and VIP-01 rights in the same transaction. Before settlement the upgrader keeps GA-01. A seller withdrawal or failed payment leaves both original passes and sale balances unchanged.</desc>
+  <rect width="1120" height="660" fill="#F5F2EA"/>
+  <style>
+    .t{font-family:'Public Sans',Arial,sans-serif;fill:#122825}.h{font-family:'Barlow Condensed',Arial,sans-serif;font-weight:700;fill:#122825}.m{font-family:'IBM Plex Mono',monospace;fill:#455E58}.box{fill:#FFFEF9;stroke:#122825;stroke-width:2}.actor{fill:#FFFEF9;stroke:#122825;stroke-width:2}.ga{fill:#0C5044}.vip{fill:#FFD35B}.relay{fill:#122825}.line{stroke:#122825;stroke-width:2;fill:none}.dash{stroke:#C6462C;stroke-width:2;stroke-dasharray:8 6;fill:none}.small{font-size:14px}.body{font-size:16px}.label{font-size:13px;letter-spacing:1px}.heading{font-size:34px}.sub{font-size:20px}
+  </style>
+  <text x="40" y="54" class="h heading">Pass Relay / one committed exchange</text>
+  <text x="40" y="82" class="t body">Quarry Weekender · fictional Stellar Testnet passes · no real money or venue admission</text>
+  <rect x="40" y="116" width="255" height="138" rx="3" class="actor"/>
+  <rect x="40" y="116" width="8" height="138" class="ga"/>
+  <text x="66" y="148" class="h sub">Waiting buyer</text>
+  <text x="66" y="178" class="t body">Wants GA-01</text>
+  <text x="66" y="204" class="t body">Has 40 test XLM</text>
+  <text x="66" y="230" class="m small">pays 40 → seller / organizer</text>
+  <rect x="40" y="274" width="255" height="138" rx="3" class="actor"/>
+  <rect x="40" y="274" width="8" height="138" class="ga"/>
+  <text x="66" y="306" class="h sub">You · upgrader</text>
+  <text x="66" y="336" class="t body">Has GA-01 · wants VIP-01</text>
+  <text x="66" y="362" class="t body">Has only 60 extra</text>
+  <text x="66" y="388" class="m small">adds 60 → VIP seller</text>
+  <rect x="40" y="432" width="255" height="138" rx="3" class="actor"/>
+  <rect x="40" y="432" width="8" height="138" class="vip"/>
+  <text x="66" y="464" class="h sub">VIP seller</text>
+  <text x="66" y="494" class="t body">Has VIP-01 · leaving</text>
+  <text x="66" y="520" class="t body">Wants cash only</text>
+  <text x="66" y="546" class="m small">receives 100 net</text>
+  <rect x="700" y="196" width="380" height="264" rx="3" class="relay"/>
+  <text x="728" y="238" class="h sub" fill="#FFFEF9" style="fill:#FFFEF9">Relay.settle(deal)</text>
+  <text x="728" y="272" class="t body" style="fill:#FFFEF9">One Soroban invocation · three approvals</text>
+  <text x="728" y="304" class="t body" style="fill:#FFFEF9">1. Check issuer, owners, policy, fees</text>
+  <text x="728" y="334" class="t body" style="fill:#FFFEF9">2. Route the exact payment legs</text>
+  <text x="728" y="364" class="t body" style="fill:#FFFEF9">3. Transfer existing GA-01 and VIP-01</text>
+  <text x="728" y="394" class="t body" style="fill:#FFFEF9">4. Store one durable receipt</text>
+  <text x="728" y="428" class="m small" style="fill:#FFD35B">any failed leg → whole invocation fails</text>
+  <rect x="700" y="494" width="180" height="72" rx="3" class="box"/>
+  <text x="718" y="522" class="m label">EXISTING RIGHT</text>
+  <text x="718" y="548" class="h sub">GA-01</text>
+  <rect x="900" y="494" width="180" height="72" rx="3" class="box"/>
+  <text x="918" y="522" class="m label">EXISTING RIGHT</text>
+  <text x="918" y="548" class="h sub">VIP-01</text>
+  <path d="M295 154 H500 V252 H700" class="line" marker-end="url(#arrow)"/>
+  <path d="M295 312 H560 V292 H700" class="line" marker-end="url(#arrow)"/>
+  <path d="M295 470 H500 V328 H700" class="line" marker-end="url(#arrow)"/>
+  <text x="316" y="144" class="m small">B authorization</text>
+  <text x="330" y="304" class="m small">U authorization</text>
+  <text x="330" y="460" class="m small">S authorization</text>
+  <path d="M700 258 H622" class="line" marker-end="url(#arrow)"/>
+  <text x="612" y="188" class="m small" text-anchor="end">commit boundary</text>
+  <line x1="612" y1="126" x2="612" y2="456" class="dash"/>
+  <text x="40" y="614" class="t body"><tspan class="h">Before commit:</tspan> upgrader keeps GA-01. <tspan class="h">After success:</tspan> buyer holds GA-01, upgrader holds VIP-01, seller has 100. <tspan class="h">If VIP is withdrawn first:</tspan> nothing moves.</text>
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#122825"/></marker></defs>
+</svg>
