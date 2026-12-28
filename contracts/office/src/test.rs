@@ -18,7 +18,13 @@ fn g(env: &Env, key: &str) -> Address {
 }
 
 fn actors(env: &Env) -> (Address, Address, Address, Address, Address) {
-    (g(env, G_KEYS[1]), g(env, G_KEYS[2]), g(env, G_KEYS[3]), g(env, G_KEYS[4]), g(env, G_KEYS[5]))
+    (
+        g(env, G_KEYS[1]),
+        g(env, G_KEYS[2]),
+        g(env, G_KEYS[3]),
+        g(env, G_KEYS[4]),
+        g(env, G_KEYS[5]),
+    )
 }
 
 fn setup(env: &Env) -> (OfficeClient<'_>, RegistryClient<'_>, Address, Address) {
@@ -49,13 +55,21 @@ fn binds_once_and_issues_exactly_two_existing_rights() {
     assert_eq!(case.vip_face, 100 * 10_000_000);
     assert_eq!(registry.owner_of(&case.ga), upgrader);
     assert_eq!(registry.owner_of(&case.vip), seller);
-    assert_eq!(registry.get_ticket(&case.ga).seat, String::from_str(&env, "GA-01"));
-    assert_eq!(registry.get_ticket(&case.vip).seat, String::from_str(&env, "VIP-01"));
+    assert_eq!(
+        registry.get_ticket(&case.ga).seat,
+        String::from_str(&env, "GA-01")
+    );
+    assert_eq!(
+        registry.get_ticket(&case.vip).seat,
+        String::from_str(&env, "VIP-01")
+    );
     assert_eq!(office.get_case(&case.event), case);
     assert!(office.eligible(&case.event, &case.ga, &upgrader));
     assert!(!office.eligible(&case.event, &case.ga, &buyer));
     assert!(!office.eligible(&case.event, &case.vip, &upgrader));
-    assert!(office.try_issue(&host, &buyer, &upgrader, &seller, &organizer, &0).is_err());
+    assert!(office
+        .try_issue(&host, &buyer, &upgrader, &seller, &organizer, &0)
+        .is_err());
     assert!(office.try_bind(&registry_id).is_err());
 }
 
@@ -68,12 +82,20 @@ fn rejects_duplicate_actor_bad_profile_and_unbound_calls() {
     let office = OfficeClient::new(&env, &office_id);
     env.mock_all_auths();
     let (host, buyer, upgrader, seller, organizer) = actors(&env);
-    assert!(office.try_issue(&host, &buyer, &upgrader, &seller, &organizer, &0).is_err());
+    assert!(office
+        .try_issue(&host, &buyer, &upgrader, &seller, &organizer, &0)
+        .is_err());
     let registry = env.register(shared::registry::WASM, (office_id.clone(),));
     office.bind(&registry);
-    assert!(office.try_issue(&host, &buyer, &upgrader, &buyer, &organizer, &0).is_err());
-    assert!(office.try_issue(&host, &buyer, &upgrader, &seller, &organizer, &5).is_err());
-    assert!(office.try_issue(&host, &host, &upgrader, &seller, &organizer, &0).is_err());
+    assert!(office
+        .try_issue(&host, &buyer, &upgrader, &buyer, &organizer, &0)
+        .is_err());
+    assert!(office
+        .try_issue(&host, &buyer, &upgrader, &seller, &organizer, &5)
+        .is_err());
+    assert!(office
+        .try_issue(&host, &host, &upgrader, &seller, &organizer, &0)
+        .is_err());
     assert!(office.try_bind(&registry).is_err());
 }
 
@@ -92,7 +114,10 @@ fn withdrawal_is_terminal_and_admission_is_once_for_the_actual_holder() {
     assert!(office.eligible(&case.event, &case.vip, &seller));
     assert!(office.try_admit(&case.event, &case.vip, &upgrader).is_err());
     office.admit(&case.event, &case.vip, &seller);
-    assert_eq!(registry.get_ticket(&case.vip).status, TicketStatus::CheckedIn);
+    assert_eq!(
+        registry.get_ticket(&case.vip).status,
+        TicketStatus::CheckedIn
+    );
     assert!(!office.eligible(&case.event, &case.vip, &seller));
     assert!(office.try_admit(&case.event, &case.vip, &seller).is_err());
 }

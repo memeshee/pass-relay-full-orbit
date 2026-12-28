@@ -3,9 +3,7 @@
 //! the corresponding native test-asset transfers in a single invocation.
 //! It has no admin, no minting power and no per-leg public entry points.
 
-use shared::policy::{
-    extend_instance, extend_key, quote, require_testnet, PolicyError,
-};
+use shared::policy::{extend_instance, extend_key, quote, require_testnet, PolicyError};
 use shared::{Case, Deal, OfficeClient, Receipt, RegistryClient, TicketStatus};
 use soroban_sdk::{contract, contracterror, contractimpl, contracttype, token, Address, Env};
 

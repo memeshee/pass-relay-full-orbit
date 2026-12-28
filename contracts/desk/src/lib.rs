@@ -6,9 +6,7 @@
 mod hold;
 
 use shared::policy::{quote, require_testnet, PolicyError};
-use shared::{
-    Case, Deal, Hold, OfficeClient, RegistryClient, TicketStatus,
-};
+use shared::{Case, Deal, Hold, OfficeClient, RegistryClient, TicketStatus};
 use soroban_sdk::{contract, contracterror, contractimpl, contracttype, token, Address, Env};
 
 #[contracterror]
@@ -110,7 +108,10 @@ impl Desk {
     }
 
     fn read_config(env: &Env) -> Result<Config, Error> {
-        env.storage().instance().get(&Key::Config).ok_or(Error::WrongConfig)
+        env.storage()
+            .instance()
+            .get(&Key::Config)
+            .ok_or(Error::WrongConfig)
     }
 
     fn load_case(env: &Env, config: &Config, deal: &Deal) -> Result<Case, Error> {
@@ -170,7 +171,12 @@ impl Desk {
         Ok(client)
     }
 
-    fn require_original_event(env: &Env, config: &Config, registry: &RegistryClient<'_>, deal: &Deal) -> Result<(), Error> {
+    fn require_original_event(
+        env: &Env,
+        config: &Config,
+        registry: &RegistryClient<'_>,
+        deal: &Deal,
+    ) -> Result<(), Error> {
         let event = registry.get_event(&deal.event);
         if event.organizer != deal.organizer
             || event.royalty_bps != deal.royalty
@@ -189,7 +195,10 @@ impl Desk {
         Ok(())
     }
 
-    fn ticket_owner(registry: &RegistryClient<'_>, id: &soroban_sdk::BytesN<32>) -> Result<Address, Error> {
+    fn ticket_owner(
+        registry: &RegistryClient<'_>,
+        id: &soroban_sdk::BytesN<32>,
+    ) -> Result<Address, Error> {
         let ticket = registry.get_ticket(id);
         if ticket.status != TicketStatus::Valid {
             return Err(Error::NotValid);
@@ -406,7 +415,6 @@ impl Desk {
         env.events().publish(("swapped", deal.event), &deal);
         Ok(())
     }
-
 }
 
 #[cfg(test)]
