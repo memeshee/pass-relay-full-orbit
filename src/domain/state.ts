@@ -39,6 +39,7 @@ export interface SessionSnapshot {
   roles: Record<Role, RoleStatus>;
   event?: string;
   endLedger?: number;
+  latestLedger?: number;
   hash?: string;
   ledger?: number;
   feeCharged?: string;
@@ -59,7 +60,7 @@ export function initialSnapshot(quote: MatchResult): SessionSnapshot {
 export type SessionAction =
   | { type: 'offer-changed'; quote: MatchResult }
   | { type: 'issuing' }
-  | { type: 'issued'; event: string; endLedger: number }
+  | { type: 'issued'; event: string; endLedger: number; latestLedger?: number }
   | { type: 'preparing' }
   | { type: 'prepared' }
   | { type: 'approved'; role: Role }
@@ -86,7 +87,7 @@ export function reduce(state: SessionSnapshot, action: SessionAction): SessionSn
       return { ...state, phase: 'issuing', ...cleared };
     case 'issued':
       if (state.phase !== 'issuing') return state;
-      return { ...state, phase: 'ready', event: action.event, endLedger: action.endLedger, roles: { buyer: 'waiting', seller: 'waiting', upgrader: 'waiting' } };
+      return { ...state, phase: 'ready', event: action.event, endLedger: action.endLedger, latestLedger: action.latestLedger, roles: { buyer: 'waiting', seller: 'waiting', upgrader: 'waiting' } };
     case 'preparing':
       if (state.phase !== 'ready') return state;
       return { ...state, phase: 'preparing', ...cleared };

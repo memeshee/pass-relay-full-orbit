@@ -13,6 +13,7 @@ import { Consent } from './Consent';
 import { Outcome } from './Outcome';
 import { Pass } from './Pass';
 import './../styles/pass.css';
+import './../styles/checkout.css';
 
 interface Loaded {
   manifest: NetworkManifest;
@@ -55,6 +56,13 @@ export function App() {
   const [snapshot, setSnapshot] = useState<SessionSnapshot | null>(null);
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!loaded || !snapshot?.endLedger) return;
+    if (!['ready', 'collecting', 'authorized'].includes(snapshot.phase)) return;
+    const timer = window.setInterval(() => { void loaded.session.refreshLedger(); }, 5000);
+    return () => window.clearInterval(timer);
+  }, [loaded, snapshot?.endLedger, snapshot?.phase]);
 
   useEffect(() => {
     let live = true;

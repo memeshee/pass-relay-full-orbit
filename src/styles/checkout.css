@@ -1,0 +1,18 @@
+/* Checkout and financial consent surfaces. */
+.terms-sheet { border-top: 1.5px solid var(--ink); border-bottom: 1.5px solid var(--ink); margin: var(--step-5) 0; padding: var(--step-3) 0; }
+.terms-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 var(--step-5); }
+.terms-grid > div { padding: var(--step-3) 0; border-bottom: 1px solid var(--rule); min-width: 0; }
+.terms-grid > div:nth-last-child(-n+2) { border-bottom: 0; }
+.terms-grid span { display: block; font-size: 0.8125rem; color: var(--muted); }
+.terms-grid strong { display: block; font-family: var(--font-display); font-size: 1.75rem; line-height: 1; margin: 3px 0 5px; font-variant-numeric: tabular-nums; }
+.terms-grid strong small { font-family: var(--font-reading); font-size: 0.75rem; font-weight: 400; color: var(--muted); }
+.terms-grid p { font-size: 0.8125rem; color: var(--muted); line-height: 1.4; margin: 0; }
+.ledger-window { font-family: var(--font-evidence); font-size: 0.72rem; line-height: 1.55; color: var(--muted); margin: var(--step-3) 0 0; }
+.quote-message.is-ok { color: var(--success); border-color: var(--success); }
+.role-summary { display: flex; flex-wrap: wrap; gap: var(--step-2) var(--step-4); font-size: 0.8125rem; color: var(--muted); margin: var(--step-4) 0 0; }
+.approval-row .button-row { margin-top: var(--step-2); }
+@media (max-width: 479px) {
+  .terms-grid { grid-template-columns: 1fr; }
+  .terms-grid > div:nth-last-child(-n+2) { border-bottom: 1px solid var(--rule); }
+  .terms-grid > div:last-child { border-bottom: 0; }
+}

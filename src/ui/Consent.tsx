@@ -1,5 +1,6 @@
 import type { SessionSnapshot, Role } from '../domain/state';
 import type { IssuedCase } from '../stellar/issue';
+import { Terms } from './Terms';
 
 interface ConsentProps {
   snapshot: SessionSnapshot;
@@ -29,13 +30,8 @@ export function Consent({ snapshot, issued, onPrepare, onApprove, onDecline, onW
         <p className="eyebrow">Passes issued · review next</p>
         <h1 id="consent-heading">Your GA is still yours.</h1>
         <p className="lede">Nothing changes hands until each participant approves this exact exchange.</p>
-        <dl className="terms-list">
-          <div><dt>GA-01 → waiting buyer</dt><dd>Buyer pays {formatValue(q.buyerPays)} test XLM</dd></div>
-          <div><dt>VIP-01 → you</dt><dd>You add {formatValue(q.extra)} test XLM</dd></div>
-          <div><dt>VIP seller receives</dt><dd>{formatValue(q.sellerReceives)} test XLM net</dd></div>
-          <div><dt>Organizer receives</dt><dd>{formatValue(q.organizerReceives)} test XLM royalties</dd></div>
-        </dl>
-        {issued && <p className="fine-print">Edition {issued.event.toString()} · expires at ledger {snapshot.endLedger} (inclusive). Network fees are paid separately by the test expense account.</p>}
+        <Terms quote={quote} endLedger={snapshot.endLedger} latestLedger={snapshot.latestLedger} />
+        {issued && <p className="fine-print">Edition {issued.event.toString()} · all approvals cover this one exchange.</p>}
         <div className="button-row">
           <button type="button" className="primary-button" onClick={onPrepare} disabled={busy}>Review approvals</button>
           <button type="button" className="text-button danger" onClick={onWithdraw} disabled={busy}>Have the VIP seller withdraw</button>
@@ -84,7 +80,8 @@ export function Consent({ snapshot, issued, onPrepare, onApprove, onDecline, onW
         {!allApproved && (
           <p className="fine-print">Approve as each role in turn. You can also <button type="button" className="text-button danger inline" onClick={onWithdraw} disabled={busy}>have the VIP seller withdraw</button> before exchange.</p>
         )}
-        {issued && <p className="fine-print">Edition {issued.event.toString()} · end ledger {snapshot.endLedger} (inclusive). Approvals expire with that ledger.</p>}
+        <Terms quote={quote} endLedger={snapshot.endLedger} latestLedger={snapshot.latestLedger} />
+        {issued && <p className="fine-print">Edition {issued.event.toString()} · all approvals cover this one exchange.</p>}
       </section>
     );
   }

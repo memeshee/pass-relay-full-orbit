@@ -116,7 +116,7 @@ export class Session {
       this.roleKeys.set('buyer', actors.buyer);
       this.roleKeys.set('upgrader', actors.upgrader);
       this.roleKeys.set('seller', actors.seller);
-      this.dispatch({ type: 'issued', event: issued.issued.event.toString(), endLedger });
+      this.dispatch({ type: 'issued', event: issued.issued.event.toString(), endLedger, latestLedger: endLedger - 60 });
     } catch (error) {
       this.dispatch({ type: 'failed', error: safeMessage(error) });
       throw error;
@@ -259,6 +259,17 @@ export class Session {
       }
     } catch (error) {
       this.dispatch({ type: 'unknown', error: safeMessage(error), hash });
+    }
+  }
+
+  async refreshLedger(): Promise<number | undefined> {
+    try {
+      const latest = await this.backend.latestLedger();
+      this.state = { ...this.state, latestLedger: latest };
+      for (const listener of this.listeners) listener(this.state);
+      return latest;
+    } catch {
+      return undefined;
     }
   }
 
