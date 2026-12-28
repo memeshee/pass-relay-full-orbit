@@ -52,7 +52,7 @@ function headerInteger(value: unknown): number {
 }
 
 /** Validate network identity, freshness, protocol and reserve before any signing. */
-export async function assertNetwork(
+async function assertNetworkOnce(
   server: rpc.Server,
   nowMs: number = Date.now(),
 ): Promise<NetworkSnapshot> {
@@ -99,6 +99,44 @@ export async function assertNetwork(
     baseFee: headerInteger(header.baseFee),
     maxEntryTtl: headerInteger((header as unknown as { maxEntryTtl?: unknown }).maxEntryTtl ?? 3_110_400),
   };
+}
+
+
+/** Validate network identity, freshness, protocol and reserve; retry only transient RPC reads. */
+export async function assertNetwork(server: rpc.Server, nowMs: number = Date.now()): Promise<NetworkSnapshot> {
+  let lastError: unknown;
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    try {
+      return await assertNetworkOnce(server, nowMs);
+    } catch (error) {
+      lastError = error;
+      if (error instanceof NetworkError && error.code !== 'ProviderUnavailable') throw error;
+      if (attempt < 2) await new Promise((resolve) => setTimeout(resolve, 800 * (attempt + 1)));
+    }
+  }
+  throw lastError;
+}
+
+/** Fund a fresh Testnet host through Friendbot, tolerating one lost response by checking the account. */
+export async function fundHostWithRetry(server: rpc.Server, publicKey: string, attempts = 4): Promise<void> {
+  let lastError: unknown;
+  for (let attempt = 0; attempt < attempts; attempt += 1) {
+    try {
+      await server.fundAddress(publicKey);
+      await getAccountWithRetry(server, publicKey, 4);
+      return;
+    } catch (error) {
+      lastError = error;
+      try {
+        await getAccountWithRetry(server, publicKey, 1);
+        return;
+      } catch {
+        // The account is still absent; wait and retry the faucet request.
+      }
+      if (attempt < attempts - 1) await new Promise((resolve) => setTimeout(resolve, 1_500 * (attempt + 1)));
+    }
+  }
+  throw lastError;
 }
 
 export function assertAllowedUrl(value: string, allowed: readonly string[]): URL {

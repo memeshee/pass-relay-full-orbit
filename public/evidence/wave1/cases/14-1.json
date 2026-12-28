@@ -1,0 +1,317 @@
+{
+  "version": 1,
+  "id": "14",
+  "attempt": 1,
+  "stage": "wave1",
+  "createdAt": "2026-12-28T15:35:43.696Z",
+  "family": "fee",
+  "title": "Independent sales at 5% royalties",
+  "profile": 1,
+  "route": "sell-first-fee",
+  "manifest": {
+    "version": 1,
+    "network": "testnet",
+    "passphrase": "Test SDF Network ; September 2015",
+    "rpcUrl": "https://soroban-testnet.stellar.org",
+    "horizonUrl": "https://horizon-testnet.stellar.org",
+    "protocol": 30,
+    "createdAt": "2026-12-28T14:54:15.541Z",
+    "createdLedger": 6489185,
+    "deployerPublicKey": "GATOUKLYECCWGUB2RAJO6SKGDFHJAOV4MYQVG7RC2TJVYVTWCUF76X3X",
+    "sourceRevision": "6312359b1c9b195c8c6666c538396b97b33aae35",
+    "registry": {
+      "id": "CCVKFN5YUBOZR72OEYHXAEKU56HNIQCX74N2K3IHVUUNDOPO5LOPI6TF",
+      "wasmSha256": "85e001a34f3f0acc8f93007a2e8945b26bedb5f19d0b3662b782ed9cb350acac",
+      "sourceTag": "v0.1.0_contracts_ticket_registry_ticket-registry_cli27.0.0",
+      "sourceCommit": "b3b70e9232c389edae47fe9b4f2abc15086f1f2b",
+      "license": "MIT"
+    },
+    "office": {
+      "id": "CAIJI6PKML2BYUXNV66CH43WP5QBXK3H4NUCUDDZWKBYXEJQSBKRD7FH",
+      "wasmSha256": "9dded9ddd45ba93bed9425fbf2c8ca88c1d38878d9c3021b9c57acda5c3e3f42"
+    },
+    "relay": {
+      "id": "CDQ7GT74S5H6TKNALSYRI4FGIA7EK7W6DGNGE3RZJMMASXV274EDSVZ4",
+      "wasmSha256": "37fe2aa0f91c984c02bb1cdddf363767efc64e8d26ab4382f2d0237a58640496"
+    },
+    "desk": {
+      "id": "CDGG5L4U2DJBBIVN6CMK3MUZDJ2YM6LBN7HIZYJQ4YDAQ3AUYLWHFOPG",
+      "wasmSha256": "a41bf4bd4d0af9f5f5d038014dd4ab439e8ea92524135010a182666b0f91937d"
+    },
+    "asset": {
+      "id": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+      "kind": "native-sac"
+    },
+    "configs": {
+      "officeRegistry": "CCVKFN5YUBOZR72OEYHXAEKU56HNIQCX74N2K3IHVUUNDOPO5LOPI6TF",
+      "relayOffice": "CAIJI6PKML2BYUXNV66CH43WP5QBXK3H4NUCUDDZWKBYXEJQSBKRD7FH",
+      "relayRegistry": "CCVKFN5YUBOZR72OEYHXAEKU56HNIQCX74N2K3IHVUUNDOPO5LOPI6TF",
+      "relayAsset": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"
+    },
+    "steps": [
+      {
+        "name": "upload:office",
+        "hash": "cf8dae7324596d9d1364378a6aeb7512a93fdc8a8e5c18b5173c99b37b102959",
+        "ledger": 6489187,
+        "feeCharged": "0"
+      },
+      {
+        "name": "deploy:office",
+        "hash": "1adc5e65999158b43c149fcdc612dc4c4a2473652d6aa7ebf8bb628760d864ab",
+        "ledger": 6489188,
+        "feeCharged": "0"
+      },
+      {
+        "name": "upload:registry",
+        "hash": "a01ab7f1a43654449c2ad2d511e676759c11446da8ec45cf24c7666f9749e286",
+        "ledger": 6489189,
+        "feeCharged": "0"
+      },
+      {
+        "name": "deploy:registry",
+        "hash": "63487a398894e3d3258b4fe3ed9d0f7573022e42a3324f73c75a8d68ee1877e6",
+        "ledger": 6489190,
+        "feeCharged": "0"
+      },
+      {
+        "name": "office:bind",
+        "hash": "9fba14d8ae64076d893a70988a6cd1783517e95dc1c4b817f32b6d55e13dfcac",
+        "ledger": 6489192,
+        "feeCharged": "0"
+      },
+      {
+        "name": "upload:relay",
+        "hash": "2cd0a8a649039b9201421d023210290e3818dcf9916cbcb1028f02a4fee0c7a8",
+        "ledger": 6489194,
+        "feeCharged": "0"
+      },
+      {
+        "name": "deploy:relay",
+        "hash": "216aa43f87a7423df9effc9d628033914051cd05fa9bf5677780fac344ab0627",
+        "ledger": 6489195,
+        "feeCharged": "0"
+      },
+      {
+        "name": "upload:desk",
+        "hash": "dd7e8a997a0e038a951ea4812058361806e55108701363c77f4207cbb75ea694",
+        "ledger": 6489197,
+        "feeCharged": "0"
+      },
+      {
+        "name": "deploy:desk",
+        "hash": "a9603b00f1078aae8ea82b419054c3a5ec438cec987b7063cd05b6bc09b6e060",
+        "ledger": 6489198,
+        "feeCharged": "0"
+      }
+    ]
+  },
+  "caseData": {
+    "buyer": "GDJ3VUOP4BEUUG6MKMOCAGFBKR62IUKSOEM4FGHI6Y5N4SJEBAFO42CH",
+    "cap_bps": 10000,
+    "event": "5166317148793089106",
+    "from": "1798472106",
+    "ga": "7c70cecc9b232ce8945c47e7e039672fc1c82c3ff5e3063080988f4c62749779",
+    "ga_face": "400000000",
+    "host": "GCXP25YFNOZFPAIYQEDQZX337LHU4QXKFXBJ2H7DJ3TDVRPAWACKPWZZ",
+    "organizer": "GB6EGCYTUB762PY672KHYNUYKR7QU4QTCHK2KYJBDSEQ7C22T5B4PCZH",
+    "profile": 1,
+    "royalty": 500,
+    "seller": "GAIJDUZR3FY7EJNODJZ2UE7YMHFJ33QEMTXQIXWCWS2OQKKGP5J76C7Q",
+    "until": "1799076906",
+    "upgrader": "GDNGAHURSEESN7D4SPGMHVLJRUP4I2JDU6EXVRMRM2IRJ7ZPVWY44BKU",
+    "vip": "94a24bf24fd684a8430470ec381e7620f5feb4b5a5a37a0905ac4a28d235e832",
+    "vip_face": "1000000000"
+  },
+  "actors": {
+    "host": "GCXP25YFNOZFPAIYQEDQZX337LHU4QXKFXBJ2H7DJ3TDVRPAWACKPWZZ",
+    "buyer": "GDJ3VUOP4BEUUG6MKMOCAGFBKR62IUKSOEM4FGHI6Y5N4SJEBAFO42CH",
+    "upgrader": "GDNGAHURSEESN7D4SPGMHVLJRUP4I2JDU6EXVRMRM2IRJ7ZPVWY44BKU",
+    "seller": "GAIJDUZR3FY7EJNODJZ2UE7YMHFJ33QEMTXQIXWCWS2OQKKGP5J76C7Q",
+    "organizer": "GB6EGCYTUB762PY672KHYNUYKR7QU4QTCHK2KYJBDSEQ7C22T5B4PCZH",
+    "expense": "GCINWR5ZQHSCTUA6YEH2G5CUJZVXIL5PQOOQ2ADXB6SZWAFMMIDEA4FA"
+  },
+  "before": {
+    "tickets": {
+      "ga": {
+        "event_id": "5166317148793089106",
+        "face_value": "400000000",
+        "owner": "GDNGAHURSEESN7D4SPGMHVLJRUP4I2JDU6EXVRMRM2IRJ7ZPVWY44BKU",
+        "seat": "GA-01",
+        "status": {
+          "tag": "Valid"
+        },
+        "valid_from": "1798472111",
+        "valid_until": "1799076911"
+      },
+      "vip": {
+        "event_id": "5166317148793089106",
+        "face_value": "1000000000",
+        "owner": "GAIJDUZR3FY7EJNODJZ2UE7YMHFJ33QEMTXQIXWCWS2OQKKGP5J76C7Q",
+        "seat": "VIP-01",
+        "status": {
+          "tag": "Valid"
+        },
+        "valid_from": "1798472111",
+        "valid_until": "1799076911"
+      }
+    },
+    "validity": {
+      "ga": true,
+      "vip": true
+    },
+    "withdrawn": false,
+    "receipt": null,
+    "balances": {
+      "buyer": {
+        "sac": "410000000",
+        "native": {
+          "address": "GDJ3VUOP4BEUUG6MKMOCAGFBKR62IUKSOEM4FGHI6Y5N4SJEBAFO42CH",
+          "balanceStroops": "410000000",
+          "spendableStroops": "400000000",
+          "reserveStroops": "10000000",
+          "sequence": "27873002016210944"
+        }
+      },
+      "upgrader": {
+        "sac": "630000000",
+        "native": {
+          "address": "GDNGAHURSEESN7D4SPGMHVLJRUP4I2JDU6EXVRMRM2IRJ7ZPVWY44BKU",
+          "balanceStroops": "630000000",
+          "spendableStroops": "620000000",
+          "reserveStroops": "10000000",
+          "sequence": "27873002016210944"
+        }
+      },
+      "seller": {
+        "sac": "10000000",
+        "native": {
+          "address": "GAIJDUZR3FY7EJNODJZ2UE7YMHFJ33QEMTXQIXWCWS2OQKKGP5J76C7Q",
+          "balanceStroops": "10000000",
+          "spendableStroops": "0",
+          "reserveStroops": "10000000",
+          "sequence": "27873002016210944"
+        }
+      },
+      "organizer": {
+        "sac": "10000000",
+        "native": {
+          "address": "GB6EGCYTUB762PY672KHYNUYKR7QU4QTCHK2KYJBDSEQ7C22T5B4PCZH",
+          "balanceStroops": "10000000",
+          "spendableStroops": "0",
+          "reserveStroops": "10000000",
+          "sequence": "27873002016210944"
+        }
+      }
+    },
+    "readLedgers": {
+      "ga": 6489690,
+      "vip": 6489690,
+      "withdrawn": 6489690,
+      "receipt": 6489690
+    }
+  },
+  "steps": [
+    {
+      "name": "sell_ga",
+      "layer": "ledger-success",
+      "hash": "39c5e283362a4d20ba8265aa763be3fdc3665e2656ce5d2af371ac7df05fcf2f",
+      "sendStatus": "PENDING",
+      "pollStatus": "SUCCESS",
+      "ledger": 6489693
+    },
+    {
+      "name": "sell_vip",
+      "layer": "ledger-success",
+      "hash": "498c6b5edbb28f0091060dab0d52cd5007c43e035716f440ea76ed3f7eb33fde",
+      "sendStatus": "PENDING",
+      "pollStatus": "SUCCESS",
+      "ledger": 6489694
+    }
+  ],
+  "after": {
+    "tickets": {
+      "ga": {
+        "event_id": "5166317148793089106",
+        "face_value": "400000000",
+        "owner": "GDJ3VUOP4BEUUG6MKMOCAGFBKR62IUKSOEM4FGHI6Y5N4SJEBAFO42CH",
+        "seat": "GA-01",
+        "status": {
+          "tag": "Valid"
+        },
+        "valid_from": "1798472111",
+        "valid_until": "1799076911"
+      },
+      "vip": {
+        "event_id": "5166317148793089106",
+        "face_value": "1000000000",
+        "owner": "GDNGAHURSEESN7D4SPGMHVLJRUP4I2JDU6EXVRMRM2IRJ7ZPVWY44BKU",
+        "seat": "VIP-01",
+        "status": {
+          "tag": "Valid"
+        },
+        "valid_from": "1798472111",
+        "valid_until": "1799076911"
+      }
+    },
+    "validity": {
+      "ga": true,
+      "vip": true
+    },
+    "withdrawn": false,
+    "receipt": null,
+    "balances": {
+      "buyer": {
+        "sac": "10000000",
+        "native": {
+          "address": "GDJ3VUOP4BEUUG6MKMOCAGFBKR62IUKSOEM4FGHI6Y5N4SJEBAFO42CH",
+          "balanceStroops": "10000000",
+          "spendableStroops": "0",
+          "reserveStroops": "10000000",
+          "sequence": "27873002016210944"
+        }
+      },
+      "upgrader": {
+        "sac": "10000000",
+        "native": {
+          "address": "GDNGAHURSEESN7D4SPGMHVLJRUP4I2JDU6EXVRMRM2IRJ7ZPVWY44BKU",
+          "balanceStroops": "10000000",
+          "spendableStroops": "0",
+          "reserveStroops": "10000000",
+          "sequence": "27873002016210944"
+        }
+      },
+      "seller": {
+        "sac": "960000000",
+        "native": {
+          "address": "GAIJDUZR3FY7EJNODJZ2UE7YMHFJ33QEMTXQIXWCWS2OQKKGP5J76C7Q",
+          "balanceStroops": "960000000",
+          "spendableStroops": "950000000",
+          "reserveStroops": "10000000",
+          "sequence": "27873002016210944"
+        }
+      },
+      "organizer": {
+        "sac": "80000000",
+        "native": {
+          "address": "GB6EGCYTUB762PY672KHYNUYKR7QU4QTCHK2KYJBDSEQ7C22T5B4PCZH",
+          "balanceStroops": "80000000",
+          "spendableStroops": "70000000",
+          "reserveStroops": "10000000",
+          "sequence": "27873002016210944"
+        }
+      }
+    },
+    "readLedgers": {
+      "ga": 6489694,
+      "vip": 6489694,
+      "withdrawn": 6489694,
+      "receipt": 6489694
+    }
+  },
+  "checks": {},
+  "notes": [
+    "Two independent atomic sales completed in order; after sell_ga the upgrader held no GA pass until the VIP purchase succeeded."
+  ],
+  "exclusions": [],
+  "verdict": "pass"
+}

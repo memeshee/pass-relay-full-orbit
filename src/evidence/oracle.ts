@@ -13,7 +13,10 @@ function ownerOf(ticket: Record<string, unknown> | undefined): string {
 }
 
 function statusOf(ticket: Record<string, unknown> | undefined): string {
-  return String(ticket?.status ?? '');
+  const value = ticket?.status;
+  if (typeof value === 'string') return value;
+  if (value && typeof value === 'object' && 'tag' in value) return String((value as { tag: unknown }).tag);
+  return String(value ?? '');
 }
 
 function hasReceipt(value: unknown): boolean {

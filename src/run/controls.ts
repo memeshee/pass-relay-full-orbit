@@ -5,7 +5,7 @@ import { credentialAddress, signRoleEntry, validateRoleEntries, type CallShape, 
 import { buildSourceCall, type ActorSet, type IssuedCase } from '../stellar/issue';
 import { TESTNET } from '../stellar/network';
 import type { NetworkManifest } from '../stellar/read';
-import { assertFeeWithinCap, pollTransaction, replaceAuth, simulateEnforce, simulateRecord, submitOnce, TEST_OPERATION_FEE_CAP, type PollResult } from '../stellar/submit';
+import { assertFeeWithinCap, replaceAuth, simulateEnforce, simulateRecord, submitWithRetry, TEST_OPERATION_FEE_CAP, type PollResult } from '../stellar/submit';
 import { buildDealArgs, type DealArgs, type Specs } from './exchange';
 
 export interface ControlSpecs extends Specs {
@@ -108,8 +108,7 @@ export async function prepareControl(
 }
 
 export async function sendControl(server: rpc.Server, prepared: PreparedControl): Promise<{ hash: string; sendStatus: string; error?: string; poll: PollResult }> {
-  const receipt = await submitOnce(server, prepared.tx);
-  const poll = await pollTransaction(server, receipt.hash, { timeoutMs: 60_000 });
+  const { receipt, poll } = await submitWithRetry(server, prepared.tx);
   return { hash: receipt.hash, sendStatus: receipt.sendStatus, error: receipt.error, poll };
 }
 

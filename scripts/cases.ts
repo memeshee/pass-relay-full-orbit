@@ -1,7 +1,7 @@
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { contract, Keypair, rpc, xdr } from '@stellar/stellar-sdk';
 import { matrixPlan, MATRIX, type MatrixRoute } from '../src/run/matrix';
-import { assertNetwork, TESTNET } from '../src/stellar/network';
+import { assertNetwork, fundHostWithRetry, TESTNET } from '../src/stellar/network';
 import { buildSourceCall, createActors, issueCase, type ActorSet, type IssuedCase } from '../src/stellar/issue';
 import { bytesToHex, encodeArgs, loadSpec, type Spec } from '../src/stellar/codec';
 import { manifestFromJson, readContract, readAccount, readSacBalance, type NetworkManifest } from '../src/stellar/read';
@@ -28,7 +28,7 @@ interface Env {
 
 async function makeCase(env: Env, profile: number, buyerBudget: bigint, upgraderBudget: bigint): Promise<{ actors: ActorSet; issued: IssuedCase; before: CaseStateView }> {
   const host = Keypair.random();
-  await env.server.fundAddress(host.publicKey());
+  await fundHostWithRetry(env.server, host.publicKey());
   const actors = (await createActors(env.server, host, { buyerStroops: buyerBudget, upgraderBudgetStroops: upgraderBudget, baseReserve: env.baseReserve })).actors;
   const result = await issueCase(env.server, env.manifest.office.id, env.specs.office, actors, profile);
   const before = await env.backend.readState(result.case);
@@ -361,9 +361,11 @@ async function main(): Promise<void> {
   const baseSpecs: Specs = { office, relay, registry, sac };
   const backend = new LiveBackend(server, manifest, baseSpecs);
   const env: Env = { server, manifest, specs, backend, baseReserve: snapshot.baseReserve, stage };
-  const ids = stage === 'fresh' ? ['04', '07', '12', '13'] : MATRIX.map((cell) => cell.id);
+  const allIds = stage === 'fresh' ? ['04', '07', '12', '13'] : MATRIX.map((cell) => cell.id);
+  const onlyArg = args.find((arg) => arg.startsWith('--only='));
+  const ids = onlyArg ? onlyArg.slice('--only='.length).split(',').filter(Boolean) : allIds;
   const outDir = `.runs/${stage}`;
-  rmSync(`${outDir}/cases`, { recursive: true, force: true });
+  if (!onlyArg) rmSync(`${outDir}/cases`, { recursive: true, force: true });
   mkdirSync(`${outDir}/cases`, { recursive: true });
   const files: Array<{ id: string; attempt: number; path: string; sha256: string; verdict: 'pass' }> = [];
   for (const id of ids) {
@@ -375,17 +377,29 @@ async function main(): Promise<void> {
     files.push({ id, attempt: result.attempt, path: `public/evidence/${stage === 'fresh' ? 'fresh' : stage}/cases/${filename}`, sha256: sha256Text(text), verdict: 'pass' });
     console.log(`Cell ${id} PASS (${result.evidence.route}, ${((Date.now() - started) / 1000).toFixed(1)}s) steps=${result.evidence.steps.map((s) => `${s.name}:${s.layer}`).join(',')}`);
   }
+  // Merge all expected case files (including cells produced by earlier --only runs).
+  const allFiles: typeof files = [];
+  for (const id of allIds) {
+    const filename = `${id}-1.json`;
+    const localPath = `${outDir}/cases/${filename}`;
+    if (!existsSync(localPath)) throw new Error(`Cell ${id} has no captured case file; run it before publishing.`);
+    const text = readFileSync(localPath, 'utf8');
+    const evidence = JSON.parse(text) as CaseEvidence;
+    if (evidence.id !== id || evidence.verdict !== 'pass') throw new Error(`Cell ${id} captured file is not a passing case.`);
+    allFiles.push({ id, attempt: 1, path: `public/evidence/${stage === 'fresh' ? 'fresh' : stage}/cases/${filename}`, sha256: sha256Text(text), verdict: 'pass' });
+  }
   if (stage === 'fresh') {
-    writeFileSync(`${outDir}/index.json`, canonicalJson({ version: 1, stage, createdAt: new Date().toISOString(), sourceRevision: process.env.PASS_RELAY_SOURCE_REVISION ?? '', manifest, files }));
+    writeFileSync(`${outDir}/index.json`, canonicalJson({ version: 1, stage, createdAt: new Date().toISOString(), sourceRevision: process.env.PASS_RELAY_SOURCE_REVISION ?? '', manifest, files: allFiles }));
     console.log('Fresh subset complete in .runs/fresh (not published).');
     return;
   }
   const publicDir = `public/evidence/${stage}`;
   mkdirSync(`${publicDir}/cases`, { recursive: true });
-  for (const file of files) {
+  for (const file of allFiles) {
     const filename = file.path.split('/').pop()!;
     cpSync(`${outDir}/cases/${filename}`, `${publicDir}/cases/${filename}`);
   }
+  files.splice(0, files.length, ...allFiles);
   const uiPath = `${publicDir}/ui.json`;
   const index = {
     version: 1,
@@ -402,6 +416,6 @@ async function main(): Promise<void> {
 }
 
 main().catch((error) => {
-  console.error(error instanceof Error ? error.message : String(error));
+  console.error(error instanceof Error ? error.message : JSON.stringify(error));
   process.exit(1);
 });

@@ -3,7 +3,7 @@ import { defineConfig } from '@playwright/test';
 export default defineConfig({
   testDir: 'tests',
   testMatch: ['**/*.spec.ts'],
-  timeout: 240_000,
+  timeout: 360_000,
   expect: { timeout: 30_000 },
   fullyParallel: false,
   workers: 1,

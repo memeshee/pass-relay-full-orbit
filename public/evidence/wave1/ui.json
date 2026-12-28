@@ -1,0 +1,40 @@
+{
+  "stage": "wave1",
+  "browser": "Chromium (Playwright)",
+  "viewport": {
+    "width": 1280,
+    "height": 900
+  },
+  "automatedQa": true,
+  "startedAt": "2026-12-28T15:18:38.083Z",
+  "cases": {
+    "linked": {
+      "hash": "3ac7cabfbd277af29bfdfa9d3101abd032a59bb87e61b36825d926ad560149e2",
+      "event": "16575322510002739137",
+      "successful": true,
+      "durationMs": 58764
+    },
+    "feeCap60": {
+      "outcome": "client-stop",
+      "message": "The most you’ll add is 60. The two fees leave 38 from GA, so you need 62."
+    },
+    "feeCap62": {
+      "hash": "bc20cef0949d8fe0d2e5c94f3c50a94bc8686d805cbccf4cc75597748b76a8ee",
+      "event": "8514403356314129876",
+      "successful": true,
+      "durationMs": 40089
+    },
+    "withdrawal": {
+      "hash": "785ae50a57f31e23cc4e73681780c88b44ccef73751b7b559402834f4b493575",
+      "outcome": "VIP was withdrawn. You still hold GA-01.",
+      "durationMs": 39357
+    }
+  },
+  "misses": [
+    "setup attempt 1 failed: NOTHING HAS BEEN LEFT TO CHANCE\n\nThe exchange did not complete.\n\nAccount not found: GA565LBMCH7O5ENC5WU2GVUFRENEOSEVX47G73AJHYUIECEXUHJWWBEW",
+    "setup attempt 2 failed: NOTHING HAS BEEN LEFT TO CHANCE\n\nThe exchange did not complete.\n\nFailed to fetch\n\nStart a fresh case"
+  ],
+  "origin": "https://pass-relay-full-orbit.vercel.app",
+  "deployedRevision": "be5184fe2bb8e215984584da6ef562d49a34c2d2",
+  "finishedAt": "2026-12-28T15:20:59.875Z"
+}

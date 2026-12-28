@@ -1,7 +1,7 @@
 import { Keypair, rpc, Transaction, xdr } from '@stellar/stellar-sdk';
 import { encodeArgs, hexToBytes, bytesToHex, type Spec } from '../stellar/codec';
 import { buildSourceCall, createActors, issueCase, type ActorSet, type IssuedCase } from '../stellar/issue';
-import { TESTNET } from '../stellar/network';
+import { fundHostWithRetry, TESTNET } from '../stellar/network';
 import { readAccount, readContract, readSacBalance, type NetworkManifest, type ViewResult } from '../stellar/read';
 import { assertFeeWithinCap, pollTransaction, replaceAuth, simulateEnforce, simulateRecord, submitOnce, TEST_OPERATION_FEE_CAP, transactionHash, type PollResult } from '../stellar/submit';
 import { credentialAddress, signRoleEntry, validateRoleEntries, type CallShape, type RoleGrant } from '../stellar/auth';
@@ -145,7 +145,7 @@ export class LiveBackend implements SessionBackend {
   }
 
   async fundHost(host: Keypair): Promise<void> {
-    await this.server.fundAddress(host.publicKey());
+    await fundHostWithRetry(this.server, host.publicKey());
   }
 
   async createActors(host: Keypair, funds: { buyerStroops: bigint; upgraderBudgetStroops: bigint; baseReserve: number }): Promise<ActorSet> {

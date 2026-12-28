@@ -26,3 +26,30 @@ A hard reservation protects the VIP while it is held; it does not by itself deli
 The interruption point is immediately after the first committed transfer of the user's GA. The linked path is compared with the independent paths at that point. Cell 07 prepares and enforces a linked transaction, confirms a seller withdrawal through a separate fee payer, then sends the already prepared envelope once; the required outcome is an included failed transaction. Cell 24 introduces a real 0.01 test-XLM debit after enforcement so the unchanged envelope is included and fails for a late shortfall. Cell 27 lets the offer window expire naturally and then uses fresh signatures for the same unconsumed edition. Cells 10 and 26 use sacrificial fresh editions for expiry and admission.
 
 The 27 immutable cells are listed in `pnpm cases --plan`. Attempts, expected negative layers, unknown outcomes and exclusions are recorded; a missing cell is never treated as a pass. Results are added only after live execution and independent verification.
+
+## Wave 1 observed results — 2026-12-28
+
+**Mode:** live Stellar Testnet on the full deployment manifest in `public/evidence/wave1/index.json` (27 of 27 required cells recorded and independently verified; `pnpm verify:proof wave1` and `--offline` both passed). These are automated protocol runs, not independent human or venue validation. Some cells were rerun after transient Testnet/faucet failures; only the recorded passing attempt is published for each cell. No case failed its final oracle.
+
+| Cell(s) | Observed outcome |
+|---|---|
+| 01, 16 | Buying VIP first was refused by simulation with only the 60 / 975 extra budget; no pass or sale funds moved. |
+| 02, 14, 17 | Two independent sales completed in order. After `sell_ga`, the upgrader held no GA pass; after `sell_vip`, both passes and net balances matched. |
+| 03, 15, 18 | Hard reservation blocked seller withdrawal during the hold, then the GA sale and held VIP purchase completed. |
+| 04, 13, 19 | Linked settlement moved both existing passes and settled in one transaction; at 5% the recorded split is buyer 40, upgrader 62, seller 95, organizer 7; at the independent price profile buyer 500, upgrader 975, seller 1475. |
+| 05 | Sell GA first then seller withdraw: buyer kept GA, seller kept VIP, upgrader had no pass. |
+| 06 | Reserve → sell GA → seller withdrawal refused → held purchase succeeded. |
+| 07, 24 | Prepared and enforced linked envelopes were included and `FAILED` after a real seller withdrawal (07) or a separate 0.01 test-XLM debit (24); sale tickets and sale balances did not move relative to the relevant before-state. |
+| 08 | Withdrawal after linked settlement was refused. |
+| 09 | The identical envelope was sent again as a transport duplicate; one settlement applied and a fresh call on the consumed case was refused. |
+| 10 | With the hard hold and a withheld second sale, the upgrader had no admission pass during the hold. After natural expiry the held purchase was refused, VIP returned only to the seller, and the upgrader ended with neither pass. |
+| 11 | Submission response was ignored; read-only lookup by the recorded hash recovered exactly one successful settlement. |
+| 12 | At 5% royalties, a 60 extra cap was refused by simulation; 62 was required. |
+| 20 | No buyer: client refused before signing or submission; issued state unchanged. |
+| 21, 22 | Resale-disabled and premature-window profiles were refused by simulation with state unchanged. |
+| 23 | Missing seller approval failed enforcement simulation; no submission; U kept GA. |
+| 25 | With a reciprocal downgrade preference, direct swap succeeded and was simpler than a three-party cash exchange. |
+| 26 | Sacrificial edition: old holder admission refused, new VIP holder admitted once, repeat refused. |
+| 27 | Expired prepared envelope was refused; fresh signatures for the same unconsumed edition with unchanged prices settled once. |
+
+**Limits and trade-offs.** A hard reservation protects VIP during its bounded hold but gives the upgrader no admission pass by itself; it also temporarily moves the original VIP to the comparison Desk. The linked path never takes custody of user funds. All cases used fictional issuer passes and test XLM. The hosted browser run (`public/evidence/wave1/ui.json`) separately observed a linked success, 60-cap refusal, 62-cap success and withdrawal; transient setup failures and one unconfirmed settlement required user-visible retry/read-only status checks and are recorded there. No real organizer, waitlist overlap, price discovery, production custody or legal compliance is claimed.

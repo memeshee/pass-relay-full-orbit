@@ -75,7 +75,7 @@ export function replaceAuth(
     throw new Error('Expected one invokeHostFunction operation.');
   }
   const func = original.func;
-  const builder = TransactionBuilder.cloneFrom(tx, { fee: '100', networkPassphrase: Networks.TESTNET });
+  const builder = TransactionBuilder.cloneFrom(tx, { fee: '10000', networkPassphrase: Networks.TESTNET });
   builder.clearOperations();
   builder.addOperation(
     Operation.invokeHostFunction({
@@ -156,4 +156,23 @@ export async function pollTransaction(
     attempt += 1;
     await sleep(delay);
   }
+}
+
+/** Proof-runner helper: resubmitting the identical signed envelope is idempotent and cannot double-settle. */
+export async function submitWithRetry(
+  server: rpc.Server,
+  tx: Transaction,
+  attempts = 5,
+): Promise<{ receipt: SubmissionReceipt; poll: PollResult }> {
+  let lastReceipt: SubmissionReceipt | undefined;
+  let lastPoll: PollResult | undefined;
+  for (let attempt = 0; attempt < attempts; attempt += 1) {
+    const receipt = await submitOnce(server, tx);
+    const poll = await pollTransaction(server, receipt.hash, { timeoutMs: 60_000 });
+    lastReceipt = receipt;
+    lastPoll = poll;
+    if (poll.status !== 'UNKNOWN' || receipt.sendStatus === 'ERROR') break;
+    if (attempt < attempts - 1) await new Promise((resolve) => setTimeout(resolve, 3_000));
+  }
+  return { receipt: lastReceipt!, poll: lastPoll! };
 }

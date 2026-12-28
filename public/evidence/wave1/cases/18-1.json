@@ -1,0 +1,325 @@
+{
+  "version": 1,
+  "id": "18",
+  "attempt": 1,
+  "stage": "wave1",
+  "createdAt": "2026-12-28T15:39:13.771Z",
+  "family": "price",
+  "title": "Hard hold at 500/1475",
+  "profile": 2,
+  "route": "held",
+  "manifest": {
+    "version": 1,
+    "network": "testnet",
+    "passphrase": "Test SDF Network ; September 2015",
+    "rpcUrl": "https://soroban-testnet.stellar.org",
+    "horizonUrl": "https://horizon-testnet.stellar.org",
+    "protocol": 30,
+    "createdAt": "2026-12-28T14:54:15.541Z",
+    "createdLedger": 6489185,
+    "deployerPublicKey": "GATOUKLYECCWGUB2RAJO6SKGDFHJAOV4MYQVG7RC2TJVYVTWCUF76X3X",
+    "sourceRevision": "6312359b1c9b195c8c6666c538396b97b33aae35",
+    "registry": {
+      "id": "CCVKFN5YUBOZR72OEYHXAEKU56HNIQCX74N2K3IHVUUNDOPO5LOPI6TF",
+      "wasmSha256": "85e001a34f3f0acc8f93007a2e8945b26bedb5f19d0b3662b782ed9cb350acac",
+      "sourceTag": "v0.1.0_contracts_ticket_registry_ticket-registry_cli27.0.0",
+      "sourceCommit": "b3b70e9232c389edae47fe9b4f2abc15086f1f2b",
+      "license": "MIT"
+    },
+    "office": {
+      "id": "CAIJI6PKML2BYUXNV66CH43WP5QBXK3H4NUCUDDZWKBYXEJQSBKRD7FH",
+      "wasmSha256": "9dded9ddd45ba93bed9425fbf2c8ca88c1d38878d9c3021b9c57acda5c3e3f42"
+    },
+    "relay": {
+      "id": "CDQ7GT74S5H6TKNALSYRI4FGIA7EK7W6DGNGE3RZJMMASXV274EDSVZ4",
+      "wasmSha256": "37fe2aa0f91c984c02bb1cdddf363767efc64e8d26ab4382f2d0237a58640496"
+    },
+    "desk": {
+      "id": "CDGG5L4U2DJBBIVN6CMK3MUZDJ2YM6LBN7HIZYJQ4YDAQ3AUYLWHFOPG",
+      "wasmSha256": "a41bf4bd4d0af9f5f5d038014dd4ab439e8ea92524135010a182666b0f91937d"
+    },
+    "asset": {
+      "id": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+      "kind": "native-sac"
+    },
+    "configs": {
+      "officeRegistry": "CCVKFN5YUBOZR72OEYHXAEKU56HNIQCX74N2K3IHVUUNDOPO5LOPI6TF",
+      "relayOffice": "CAIJI6PKML2BYUXNV66CH43WP5QBXK3H4NUCUDDZWKBYXEJQSBKRD7FH",
+      "relayRegistry": "CCVKFN5YUBOZR72OEYHXAEKU56HNIQCX74N2K3IHVUUNDOPO5LOPI6TF",
+      "relayAsset": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"
+    },
+    "steps": [
+      {
+        "name": "upload:office",
+        "hash": "cf8dae7324596d9d1364378a6aeb7512a93fdc8a8e5c18b5173c99b37b102959",
+        "ledger": 6489187,
+        "feeCharged": "0"
+      },
+      {
+        "name": "deploy:office",
+        "hash": "1adc5e65999158b43c149fcdc612dc4c4a2473652d6aa7ebf8bb628760d864ab",
+        "ledger": 6489188,
+        "feeCharged": "0"
+      },
+      {
+        "name": "upload:registry",
+        "hash": "a01ab7f1a43654449c2ad2d511e676759c11446da8ec45cf24c7666f9749e286",
+        "ledger": 6489189,
+        "feeCharged": "0"
+      },
+      {
+        "name": "deploy:registry",
+        "hash": "63487a398894e3d3258b4fe3ed9d0f7573022e42a3324f73c75a8d68ee1877e6",
+        "ledger": 6489190,
+        "feeCharged": "0"
+      },
+      {
+        "name": "office:bind",
+        "hash": "9fba14d8ae64076d893a70988a6cd1783517e95dc1c4b817f32b6d55e13dfcac",
+        "ledger": 6489192,
+        "feeCharged": "0"
+      },
+      {
+        "name": "upload:relay",
+        "hash": "2cd0a8a649039b9201421d023210290e3818dcf9916cbcb1028f02a4fee0c7a8",
+        "ledger": 6489194,
+        "feeCharged": "0"
+      },
+      {
+        "name": "deploy:relay",
+        "hash": "216aa43f87a7423df9effc9d628033914051cd05fa9bf5677780fac344ab0627",
+        "ledger": 6489195,
+        "feeCharged": "0"
+      },
+      {
+        "name": "upload:desk",
+        "hash": "dd7e8a997a0e038a951ea4812058361806e55108701363c77f4207cbb75ea694",
+        "ledger": 6489197,
+        "feeCharged": "0"
+      },
+      {
+        "name": "deploy:desk",
+        "hash": "a9603b00f1078aae8ea82b419054c3a5ec438cec987b7063cd05b6bc09b6e060",
+        "ledger": 6489198,
+        "feeCharged": "0"
+      }
+    ]
+  },
+  "caseData": {
+    "buyer": "GDP3D3TLWJ6TH2DXXAN5CYTQPJZBXROIN3PNPT2NQACFOAGKBAJKVUUJ",
+    "cap_bps": 10000,
+    "event": "12811334239576704119",
+    "from": "1798472306",
+    "ga": "702b8e7583b3d97d70542ca8f9b945bc3a1b530f64fcd7f1eec2c4bff5e7d0d2",
+    "ga_face": "5000000000",
+    "host": "GB5FGH57U577QDJRAKXJYFAETOYZXFLEW2QCT553C3SFHJHRRZDACCAH",
+    "organizer": "GD65D3A5MJDLH4MDMG4I4JDMK6ZCC3BRFB24TFGY2EPFJHUN5AJSPBRZ",
+    "profile": 2,
+    "royalty": 0,
+    "seller": "GAV2BFCUBZSWKBZNDC6WYZTNOYRCQXEFA43AINVPLMGOXDEFCS6ESS4V",
+    "until": "1799077106",
+    "upgrader": "GCGC4PYWLBFBZLQWMYNI4W5DNTGC5ZGNVTSOCU27BWIQQ5RJLU2LWVDF",
+    "vip": "54958b537448bbd7f589bab397772a0efe9d3282ebae2f87f98e3491f33c4647",
+    "vip_face": "14750000000"
+  },
+  "actors": {
+    "host": "GB5FGH57U577QDJRAKXJYFAETOYZXFLEW2QCT553C3SFHJHRRZDACCAH",
+    "buyer": "GDP3D3TLWJ6TH2DXXAN5CYTQPJZBXROIN3PNPT2NQACFOAGKBAJKVUUJ",
+    "upgrader": "GCGC4PYWLBFBZLQWMYNI4W5DNTGC5ZGNVTSOCU27BWIQQ5RJLU2LWVDF",
+    "seller": "GAV2BFCUBZSWKBZNDC6WYZTNOYRCQXEFA43AINVPLMGOXDEFCS6ESS4V",
+    "organizer": "GD65D3A5MJDLH4MDMG4I4JDMK6ZCC3BRFB24TFGY2EPFJHUN5AJSPBRZ",
+    "expense": "GAWYOXI7O3OWW6UFD6IFBQS6XFLXRRLTKGKCTGDMALK6JFL5YYUABH7N"
+  },
+  "before": {
+    "tickets": {
+      "ga": {
+        "event_id": "12811334239576704119",
+        "face_value": "5000000000",
+        "owner": "GCGC4PYWLBFBZLQWMYNI4W5DNTGC5ZGNVTSOCU27BWIQQ5RJLU2LWVDF",
+        "seat": "GA-01",
+        "status": {
+          "tag": "Valid"
+        },
+        "valid_from": "1798472311",
+        "valid_until": "1799077111"
+      },
+      "vip": {
+        "event_id": "12811334239576704119",
+        "face_value": "14750000000",
+        "owner": "GAV2BFCUBZSWKBZNDC6WYZTNOYRCQXEFA43AINVPLMGOXDEFCS6ESS4V",
+        "seat": "VIP-01",
+        "status": {
+          "tag": "Valid"
+        },
+        "valid_from": "1798472311",
+        "valid_until": "1799077111"
+      }
+    },
+    "validity": {
+      "ga": true,
+      "vip": true
+    },
+    "withdrawn": false,
+    "receipt": null,
+    "balances": {
+      "buyer": {
+        "sac": "5010000000",
+        "native": {
+          "address": "GDP3D3TLWJ6TH2DXXAN5CYTQPJZBXROIN3PNPT2NQACFOAGKBAJKVUUJ",
+          "balanceStroops": "5010000000",
+          "spendableStroops": "5000000000",
+          "reserveStroops": "10000000",
+          "sequence": "27873173814902784"
+        }
+      },
+      "upgrader": {
+        "sac": "9760000000",
+        "native": {
+          "address": "GCGC4PYWLBFBZLQWMYNI4W5DNTGC5ZGNVTSOCU27BWIQQ5RJLU2LWVDF",
+          "balanceStroops": "9760000000",
+          "spendableStroops": "9750000000",
+          "reserveStroops": "10000000",
+          "sequence": "27873173814902784"
+        }
+      },
+      "seller": {
+        "sac": "10000000",
+        "native": {
+          "address": "GAV2BFCUBZSWKBZNDC6WYZTNOYRCQXEFA43AINVPLMGOXDEFCS6ESS4V",
+          "balanceStroops": "10000000",
+          "spendableStroops": "0",
+          "reserveStroops": "10000000",
+          "sequence": "27873173814902784"
+        }
+      },
+      "organizer": {
+        "sac": "10000000",
+        "native": {
+          "address": "GD65D3A5MJDLH4MDMG4I4JDMK6ZCC3BRFB24TFGY2EPFJHUN5AJSPBRZ",
+          "balanceStroops": "10000000",
+          "spendableStroops": "0",
+          "reserveStroops": "10000000",
+          "sequence": "27873173814902784"
+        }
+      }
+    },
+    "readLedgers": {
+      "ga": 6489730,
+      "vip": 6489730,
+      "withdrawn": 6489730,
+      "receipt": 6489730
+    }
+  },
+  "steps": [
+    {
+      "name": "reserve",
+      "layer": "ledger-success",
+      "hash": "e6bf60356944d9d2e9d0c503b543167e63c191d2fb442f46a64c1629deff96ce",
+      "sendStatus": "PENDING",
+      "pollStatus": "SUCCESS",
+      "ledger": 6489734
+    },
+    {
+      "name": "sell_ga",
+      "layer": "ledger-success",
+      "hash": "112371f1d8057cd706ef4e0dfd53ec92d3bed14d15933ddf5900b947ef3a0290",
+      "sendStatus": "PENDING",
+      "pollStatus": "SUCCESS",
+      "ledger": 6489735
+    },
+    {
+      "name": "buy_held",
+      "layer": "ledger-success",
+      "hash": "a41e7b35b982b01f43bd77021ed40aad4dfb56cf7dd18256ab324111257fd555",
+      "sendStatus": "PENDING",
+      "pollStatus": "SUCCESS",
+      "ledger": 6489736
+    }
+  ],
+  "after": {
+    "tickets": {
+      "ga": {
+        "event_id": "12811334239576704119",
+        "face_value": "5000000000",
+        "owner": "GDP3D3TLWJ6TH2DXXAN5CYTQPJZBXROIN3PNPT2NQACFOAGKBAJKVUUJ",
+        "seat": "GA-01",
+        "status": {
+          "tag": "Valid"
+        },
+        "valid_from": "1798472311",
+        "valid_until": "1799077111"
+      },
+      "vip": {
+        "event_id": "12811334239576704119",
+        "face_value": "14750000000",
+        "owner": "GCGC4PYWLBFBZLQWMYNI4W5DNTGC5ZGNVTSOCU27BWIQQ5RJLU2LWVDF",
+        "seat": "VIP-01",
+        "status": {
+          "tag": "Valid"
+        },
+        "valid_from": "1798472311",
+        "valid_until": "1799077111"
+      }
+    },
+    "validity": {
+      "ga": true,
+      "vip": true
+    },
+    "withdrawn": false,
+    "receipt": null,
+    "balances": {
+      "buyer": {
+        "sac": "10000000",
+        "native": {
+          "address": "GDP3D3TLWJ6TH2DXXAN5CYTQPJZBXROIN3PNPT2NQACFOAGKBAJKVUUJ",
+          "balanceStroops": "10000000",
+          "spendableStroops": "0",
+          "reserveStroops": "10000000",
+          "sequence": "27873173814902784"
+        }
+      },
+      "upgrader": {
+        "sac": "10000000",
+        "native": {
+          "address": "GCGC4PYWLBFBZLQWMYNI4W5DNTGC5ZGNVTSOCU27BWIQQ5RJLU2LWVDF",
+          "balanceStroops": "10000000",
+          "spendableStroops": "0",
+          "reserveStroops": "10000000",
+          "sequence": "27873173814902784"
+        }
+      },
+      "seller": {
+        "sac": "14760000000",
+        "native": {
+          "address": "GAV2BFCUBZSWKBZNDC6WYZTNOYRCQXEFA43AINVPLMGOXDEFCS6ESS4V",
+          "balanceStroops": "14760000000",
+          "spendableStroops": "14750000000",
+          "reserveStroops": "10000000",
+          "sequence": "27873173814902784"
+        }
+      },
+      "organizer": {
+        "sac": "10000000",
+        "native": {
+          "address": "GD65D3A5MJDLH4MDMG4I4JDMK6ZCC3BRFB24TFGY2EPFJHUN5AJSPBRZ",
+          "balanceStroops": "10000000",
+          "spendableStroops": "0",
+          "reserveStroops": "10000000",
+          "sequence": "27873173814902784"
+        }
+      }
+    },
+    "readLedgers": {
+      "ga": 6489736,
+      "vip": 6489736,
+      "withdrawn": 6489736,
+      "receipt": 6489736
+    }
+  },
+  "checks": {},
+  "notes": [
+    "Hard hold moved VIP to the comparison Desk until the later held purchase; the seller could not withdraw it during the hold."
+  ],
+  "exclusions": [],
+  "verdict": "pass"
+}

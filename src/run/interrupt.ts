@@ -1,6 +1,6 @@
 import { Asset, Keypair, Operation, rpc, TransactionBuilder } from '@stellar/stellar-sdk';
 import { TESTNET } from '../stellar/network';
-import { pollTransaction, submitOnce, type PollResult } from '../stellar/submit';
+import { pollTransaction, submitOnce, submitWithRetry, type PollResult } from '../stellar/submit';
 import { stroopsToXlm } from '../stellar/issue';
 
 export interface ClassicOutcome {
@@ -19,7 +19,7 @@ export async function sendClassicPayment(
 ): Promise<ClassicOutcome> {
   const account = await server.getAccount(from.publicKey());
   const now = Math.floor(Date.now() / 1000);
-  const tx = new TransactionBuilder(account, { fee: '100', networkPassphrase: TESTNET.passphrase })
+  const tx = new TransactionBuilder(account, { fee: '10000', networkPassphrase: TESTNET.passphrase })
     .addOperation(Operation.payment({ destination, asset: Asset.native(), amount: stroopsToXlm(stroops) }))
     .setTimebounds(now - 5, now + 90)
     .build();
@@ -43,7 +43,6 @@ export async function waitForLedger(server: rpc.Server, target: number, timeoutM
 
 /** Send an already prepared envelope once and return the transport + lookup outcome. */
 export async function submitPreparedOnce(server: rpc.Server, tx: import('@stellar/stellar-sdk').Transaction): Promise<ClassicOutcome> {
-  const receipt = await submitOnce(server, tx);
-  const poll = await pollTransaction(server, receipt.hash, { timeoutMs: 60_000 });
+  const { receipt, poll } = await submitWithRetry(server, tx);
   return { hash: receipt.hash, sendStatus: receipt.sendStatus, error: receipt.error, poll };
 }

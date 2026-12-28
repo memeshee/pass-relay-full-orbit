@@ -1,7 +1,7 @@
 import { Keypair, Operation, rpc, Transaction, TransactionBuilder } from '@stellar/stellar-sdk';
 import { buildInvokeOperation, decodeResult, type Spec } from './codec';
-import { TESTNET } from './network';
-import { assertFeeWithinCap, pollTransaction, replaceAuth, submitOnce, TEST_OPERATION_FEE_CAP, type PollResult } from './submit';
+import { getAccountWithRetry, TESTNET } from './network';
+import { assertFeeWithinCap, replaceAuth, submitWithRetry, TEST_OPERATION_FEE_CAP, type PollResult } from './submit';
 import { signRoleEntry } from './auth';
 
 export interface ActorSet {
@@ -46,9 +46,9 @@ export function buildSourceCall(
   args: Record<string, unknown>,
   endLedger?: number,
 ): Promise<Transaction> {
-  return server.getAccount(sourceAddress).then((account) => {
+  return getAccountWithRetry(server, sourceAddress).then((account) => {
     const now = Math.floor(Date.now() / 1000);
-    const builder = new TransactionBuilder(account, { fee: '100', networkPassphrase: TESTNET.passphrase })
+    const builder = new TransactionBuilder(account, { fee: '10000', networkPassphrase: TESTNET.passphrase })
       .addOperation(buildInvokeOperation(spec, contractId, method, args))
       .setTimebounds(now - 5, now + 90);
     if (endLedger !== undefined) builder.setLedgerbounds(0, endLedger + 1);
@@ -75,38 +75,42 @@ export async function sendSourceCall(
   endLedger?: number,
   cap: bigint = TEST_OPERATION_FEE_CAP,
 ): Promise<SourceCallOutcome> {
-  const tx = await buildSourceCall(server, signer.publicKey(), spec, contractId, method, args, endLedger);
-  const record = await server.simulateTransaction(tx, undefined, 'record', true);
-  if (rpc.Api.isSimulationError(record)) throw new Error(`Simulation refused ${method}: ${record.error.slice(0, 300)}`);
-  if (rpc.Api.isSimulationRestore(record) || !rpc.Api.isSimulationSuccess(record)) throw new Error(`Simulation for ${method} was inconclusive.`);
-  const entries = record.result?.auth ?? [];
-  const preparedEntries = [];
-  for (const entry of entries) {
-    if (entry.credentials.type === 'sorobanCredentialsSourceAccount') {
-      preparedEntries.push(entry);
-    } else {
-      preparedEntries.push(await signRoleEntry(entry, signer, record.latestLedger + 60));
+  let lastError = 'The transaction did not confirm.';
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const tx = await buildSourceCall(server, signer.publicKey(), spec, contractId, method, args, endLedger);
+    const record = await server.simulateTransaction(tx, undefined, 'record', true);
+    if (rpc.Api.isSimulationError(record)) throw new Error(`Simulation refused ${method}: ${record.error.slice(0, 300)}`);
+    if (rpc.Api.isSimulationRestore(record) || !rpc.Api.isSimulationSuccess(record)) throw new Error(`Simulation for ${method} was inconclusive.`);
+    const entries = record.result?.auth ?? [];
+    const preparedEntries = [];
+    for (const entry of entries) {
+      if (entry.credentials.type === 'sorobanCredentialsSourceAccount') preparedEntries.push(entry);
+      else preparedEntries.push(await signRoleEntry(entry, signer, record.latestLedger + 60));
     }
+    const withAuth = preparedEntries.length > 0 ? replaceAuth(tx, preparedEntries).build() : tx;
+    const sim = await server.simulateTransaction(withAuth, undefined, 'enforce', true);
+    if (rpc.Api.isSimulationError(sim)) throw new Error(`Simulation refused ${method}: ${sim.error.slice(0, 300)}`);
+    if (rpc.Api.isSimulationRestore(sim) || !rpc.Api.isSimulationSuccess(sim)) throw new Error(`Simulation for ${method} was inconclusive.`);
+    const assembled = rpc.assembleTransaction(withAuth, sim).build();
+    assertFeeWithinCap(assembled, cap);
+    assembled.sign(signer);
+    const { receipt, poll: polled } = await submitWithRetry(server, assembled);
+    if (polled.status === 'SUCCESS') {
+      return {
+        hash: receipt.hash,
+        ledger: polled.ledger ?? 0,
+        feeCharged: polled.feeCharged ?? '0',
+        retval: sim.result?.retval,
+        poll: polled,
+      };
+    }
+    lastError = `${method} transaction ${receipt.hash} did not confirm: ${receipt.sendStatus} ${receipt.error ?? polled.status}`;
+    // An explicit RPC rejection (e.g. a stale source sequence after funding) did not apply.
+    // Rebuild with a fresh account sequence. An UNKNOWN outcome is never rebuilt.
+    if (receipt.sendStatus !== 'ERROR') break;
+    await new Promise((resolve) => setTimeout(resolve, 1_500));
   }
-  const withAuth = preparedEntries.length > 0 ? replaceAuth(tx, preparedEntries).build() : tx;
-  const sim = await server.simulateTransaction(withAuth, undefined, 'enforce', true);
-  if (rpc.Api.isSimulationError(sim)) throw new Error(`Simulation refused ${method}: ${sim.error.slice(0, 300)}`);
-  if (rpc.Api.isSimulationRestore(sim) || !rpc.Api.isSimulationSuccess(sim)) throw new Error(`Simulation for ${method} was inconclusive.`);
-  const assembled = rpc.assembleTransaction(withAuth, sim).build();
-  assertFeeWithinCap(assembled, cap);
-  assembled.sign(signer);
-  const receipt = await submitOnce(server, assembled);
-  const polled = await pollTransaction(server, receipt.hash, { timeoutMs: 60_000 });
-  if (polled.status !== 'SUCCESS') {
-    throw new Error(`${method} transaction ${receipt.hash} did not confirm: ${receipt.sendStatus} ${receipt.error ?? polled.status}`);
-  }
-  return {
-    hash: receipt.hash,
-    ledger: polled.ledger ?? 0,
-    feeCharged: polled.feeCharged ?? '0',
-    retval: sim.result?.retval,
-    poll: polled,
-  };
+  throw new Error(lastError);
 }
 
 export async function createActors(
@@ -130,19 +134,19 @@ export async function createActors(
     [actors.organizer, base],
     [actors.expense, base + 50_000_000n],
   ];
-  const account = await server.getAccount(host.publicKey());
+  const account = await getAccountWithRetry(server, host.publicKey());
   const now = Math.floor(Date.now() / 1000);
-  const builder = new TransactionBuilder(account, { fee: '100', networkPassphrase: TESTNET.passphrase }).setTimebounds(now - 5, now + 90);
+  const builder = new TransactionBuilder(account, { fee: '10000', networkPassphrase: TESTNET.passphrase }).setTimebounds(now - 5, now + 90);
   for (const [actor, stroops] of amounts) {
     builder.addOperation(Operation.createAccount({ destination: actor.publicKey(), startingBalance: stroopsToXlm(stroops) }));
   }
   const tx = builder.build();
   tx.sign(host);
-  const receipt = await submitOnce(server, tx);
-  const poll = await pollTransaction(server, receipt.hash, { timeoutMs: 60_000 });
+  const { receipt, poll } = await submitWithRetry(server, tx);
   if (poll.status !== 'SUCCESS') {
     throw new Error(`Funding accounts failed: ${receipt.sendStatus} ${receipt.error ?? poll.status} (${receipt.hash})`);
   }
+  await new Promise((resolve) => setTimeout(resolve, 1_200));
   return { actors, hash: receipt.hash, ledger: poll.ledger ?? 0, feeCharged: poll.feeCharged ?? '0' };
 }
 

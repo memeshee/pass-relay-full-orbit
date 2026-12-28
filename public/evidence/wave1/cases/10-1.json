@@ -1,0 +1,331 @@
+{
+  "version": 1,
+  "id": "10",
+  "attempt": 1,
+  "stage": "wave1",
+  "createdAt": "2026-12-28T15:31:54.359Z",
+  "family": "interruption",
+  "title": "Withhold the second sale until the hard hold expires",
+  "profile": 0,
+  "route": "hold-withhold-expire",
+  "manifest": {
+    "version": 1,
+    "network": "testnet",
+    "passphrase": "Test SDF Network ; September 2015",
+    "rpcUrl": "https://soroban-testnet.stellar.org",
+    "horizonUrl": "https://horizon-testnet.stellar.org",
+    "protocol": 30,
+    "createdAt": "2026-12-28T14:54:15.541Z",
+    "createdLedger": 6489185,
+    "deployerPublicKey": "GATOUKLYECCWGUB2RAJO6SKGDFHJAOV4MYQVG7RC2TJVYVTWCUF76X3X",
+    "sourceRevision": "6312359b1c9b195c8c6666c538396b97b33aae35",
+    "registry": {
+      "id": "CCVKFN5YUBOZR72OEYHXAEKU56HNIQCX74N2K3IHVUUNDOPO5LOPI6TF",
+      "wasmSha256": "85e001a34f3f0acc8f93007a2e8945b26bedb5f19d0b3662b782ed9cb350acac",
+      "sourceTag": "v0.1.0_contracts_ticket_registry_ticket-registry_cli27.0.0",
+      "sourceCommit": "b3b70e9232c389edae47fe9b4f2abc15086f1f2b",
+      "license": "MIT"
+    },
+    "office": {
+      "id": "CAIJI6PKML2BYUXNV66CH43WP5QBXK3H4NUCUDDZWKBYXEJQSBKRD7FH",
+      "wasmSha256": "9dded9ddd45ba93bed9425fbf2c8ca88c1d38878d9c3021b9c57acda5c3e3f42"
+    },
+    "relay": {
+      "id": "CDQ7GT74S5H6TKNALSYRI4FGIA7EK7W6DGNGE3RZJMMASXV274EDSVZ4",
+      "wasmSha256": "37fe2aa0f91c984c02bb1cdddf363767efc64e8d26ab4382f2d0237a58640496"
+    },
+    "desk": {
+      "id": "CDGG5L4U2DJBBIVN6CMK3MUZDJ2YM6LBN7HIZYJQ4YDAQ3AUYLWHFOPG",
+      "wasmSha256": "a41bf4bd4d0af9f5f5d038014dd4ab439e8ea92524135010a182666b0f91937d"
+    },
+    "asset": {
+      "id": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+      "kind": "native-sac"
+    },
+    "configs": {
+      "officeRegistry": "CCVKFN5YUBOZR72OEYHXAEKU56HNIQCX74N2K3IHVUUNDOPO5LOPI6TF",
+      "relayOffice": "CAIJI6PKML2BYUXNV66CH43WP5QBXK3H4NUCUDDZWKBYXEJQSBKRD7FH",
+      "relayRegistry": "CCVKFN5YUBOZR72OEYHXAEKU56HNIQCX74N2K3IHVUUNDOPO5LOPI6TF",
+      "relayAsset": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"
+    },
+    "steps": [
+      {
+        "name": "upload:office",
+        "hash": "cf8dae7324596d9d1364378a6aeb7512a93fdc8a8e5c18b5173c99b37b102959",
+        "ledger": 6489187,
+        "feeCharged": "0"
+      },
+      {
+        "name": "deploy:office",
+        "hash": "1adc5e65999158b43c149fcdc612dc4c4a2473652d6aa7ebf8bb628760d864ab",
+        "ledger": 6489188,
+        "feeCharged": "0"
+      },
+      {
+        "name": "upload:registry",
+        "hash": "a01ab7f1a43654449c2ad2d511e676759c11446da8ec45cf24c7666f9749e286",
+        "ledger": 6489189,
+        "feeCharged": "0"
+      },
+      {
+        "name": "deploy:registry",
+        "hash": "63487a398894e3d3258b4fe3ed9d0f7573022e42a3324f73c75a8d68ee1877e6",
+        "ledger": 6489190,
+        "feeCharged": "0"
+      },
+      {
+        "name": "office:bind",
+        "hash": "9fba14d8ae64076d893a70988a6cd1783517e95dc1c4b817f32b6d55e13dfcac",
+        "ledger": 6489192,
+        "feeCharged": "0"
+      },
+      {
+        "name": "upload:relay",
+        "hash": "2cd0a8a649039b9201421d023210290e3818dcf9916cbcb1028f02a4fee0c7a8",
+        "ledger": 6489194,
+        "feeCharged": "0"
+      },
+      {
+        "name": "deploy:relay",
+        "hash": "216aa43f87a7423df9effc9d628033914051cd05fa9bf5677780fac344ab0627",
+        "ledger": 6489195,
+        "feeCharged": "0"
+      },
+      {
+        "name": "upload:desk",
+        "hash": "dd7e8a997a0e038a951ea4812058361806e55108701363c77f4207cbb75ea694",
+        "ledger": 6489197,
+        "feeCharged": "0"
+      },
+      {
+        "name": "deploy:desk",
+        "hash": "a9603b00f1078aae8ea82b419054c3a5ec438cec987b7063cd05b6bc09b6e060",
+        "ledger": 6489198,
+        "feeCharged": "0"
+      }
+    ]
+  },
+  "caseData": {
+    "buyer": "GAF2XBVGKSLDF4CR256IWHUMBWKQE335XD5DLXJ62MYDSYPQKFPHHX4M",
+    "cap_bps": 10000,
+    "event": "3430394108907370928",
+    "from": "1798471771",
+    "ga": "b769de9acc4c21d71514c9c746d3f253b66063ae48bf4bb7f27aa55f895ad792",
+    "ga_face": "400000000",
+    "host": "GBTSM2OSNCRVVCG2QWCFHL6BDKEQYT44HTTDNPVY3KGAPM5ORQYWCQIJ",
+    "organizer": "GBLCPCD2U2OFZFPQLH75MTEISE5WMWPPAXSXQJIHRZXBKHE233PTI5EO",
+    "profile": 0,
+    "royalty": 0,
+    "seller": "GBPT2AW7ZV5R2X2NPACUXHOAJB4WUH7EJJOO7HHKPNCWP4BG7OSITBVE",
+    "until": "1799076571",
+    "upgrader": "GDHH3WJ2RPVRI6OX3SU5A75RQUWTXU5T4M3V5ORQGPT2U3WKLHZPBE5J",
+    "vip": "33ee22c68a3c7298e2f5d72e3b1fa31053c67b6f794f75d5b957decdeaf64f24",
+    "vip_face": "1000000000"
+  },
+  "actors": {
+    "host": "GBTSM2OSNCRVVCG2QWCFHL6BDKEQYT44HTTDNPVY3KGAPM5ORQYWCQIJ",
+    "buyer": "GAF2XBVGKSLDF4CR256IWHUMBWKQE335XD5DLXJ62MYDSYPQKFPHHX4M",
+    "upgrader": "GDHH3WJ2RPVRI6OX3SU5A75RQUWTXU5T4M3V5ORQGPT2U3WKLHZPBE5J",
+    "seller": "GBPT2AW7ZV5R2X2NPACUXHOAJB4WUH7EJJOO7HHKPNCWP4BG7OSITBVE",
+    "organizer": "GBLCPCD2U2OFZFPQLH75MTEISE5WMWPPAXSXQJIHRZXBKHE233PTI5EO",
+    "expense": "GAFGHVXIVJYQ37W4URVGV6TTHC2NAVCFLY6QPMDW7X5IL4IZOHFINRQ3"
+  },
+  "before": {
+    "tickets": {
+      "ga": {
+        "event_id": "3430394108907370928",
+        "face_value": "400000000",
+        "owner": "GDHH3WJ2RPVRI6OX3SU5A75RQUWTXU5T4M3V5ORQGPT2U3WKLHZPBE5J",
+        "seat": "GA-01",
+        "status": {
+          "tag": "Valid"
+        },
+        "valid_from": "1798471776",
+        "valid_until": "1799076576"
+      },
+      "vip": {
+        "event_id": "3430394108907370928",
+        "face_value": "1000000000",
+        "owner": "GBPT2AW7ZV5R2X2NPACUXHOAJB4WUH7EJJOO7HHKPNCWP4BG7OSITBVE",
+        "seat": "VIP-01",
+        "status": {
+          "tag": "Valid"
+        },
+        "valid_from": "1798471776",
+        "valid_until": "1799076576"
+      }
+    },
+    "validity": {
+      "ga": true,
+      "vip": true
+    },
+    "withdrawn": false,
+    "receipt": null,
+    "balances": {
+      "buyer": {
+        "sac": "410000000",
+        "native": {
+          "address": "GAF2XBVGKSLDF4CR256IWHUMBWKQE335XD5DLXJ62MYDSYPQKFPHHX4M",
+          "balanceStroops": "410000000",
+          "spendableStroops": "400000000",
+          "reserveStroops": "10000000",
+          "sequence": "27872714253402112"
+        }
+      },
+      "upgrader": {
+        "sac": "610000000",
+        "native": {
+          "address": "GDHH3WJ2RPVRI6OX3SU5A75RQUWTXU5T4M3V5ORQGPT2U3WKLHZPBE5J",
+          "balanceStroops": "610000000",
+          "spendableStroops": "600000000",
+          "reserveStroops": "10000000",
+          "sequence": "27872714253402112"
+        }
+      },
+      "seller": {
+        "sac": "10000000",
+        "native": {
+          "address": "GBPT2AW7ZV5R2X2NPACUXHOAJB4WUH7EJJOO7HHKPNCWP4BG7OSITBVE",
+          "balanceStroops": "10000000",
+          "spendableStroops": "0",
+          "reserveStroops": "10000000",
+          "sequence": "27872714253402112"
+        }
+      },
+      "organizer": {
+        "sac": "10000000",
+        "native": {
+          "address": "GBLCPCD2U2OFZFPQLH75MTEISE5WMWPPAXSXQJIHRZXBKHE233PTI5EO",
+          "balanceStroops": "10000000",
+          "spendableStroops": "0",
+          "reserveStroops": "10000000",
+          "sequence": "27872714253402112"
+        }
+      }
+    },
+    "readLedgers": {
+      "ga": 6489623,
+      "vip": 6489623,
+      "withdrawn": 6489623,
+      "receipt": 6489623
+    }
+  },
+  "steps": [
+    {
+      "name": "reserve",
+      "layer": "ledger-success",
+      "hash": "7ca3331ba8cf92bbee08b7a2b4f0e92f62ceb04911fca4cc88a39feff6ffab45",
+      "sendStatus": "PENDING",
+      "pollStatus": "SUCCESS",
+      "ledger": 6489626
+    },
+    {
+      "name": "sell_ga",
+      "layer": "ledger-success",
+      "hash": "113e7d58321150293cf15dce978535062bc0905bac5d20a621278ceb4391627f",
+      "sendStatus": "PENDING",
+      "pollStatus": "SUCCESS",
+      "ledger": 6489627
+    },
+    {
+      "name": "buy-held-after-expiry",
+      "layer": "simulated-rejection",
+      "error": "Simulation rejected: HostError: Error(Contract, #6)"
+    },
+    {
+      "name": "return-expired",
+      "layer": "ledger-success",
+      "hash": "5cf30ff6f887ee95f543593aa215518346c00d1b7d700f20148f175963d5dde2",
+      "pollStatus": "SUCCESS",
+      "ledger": 6489648,
+      "feeCharged": "0"
+    }
+  ],
+  "after": {
+    "tickets": {
+      "ga": {
+        "event_id": "3430394108907370928",
+        "face_value": "400000000",
+        "owner": "GAF2XBVGKSLDF4CR256IWHUMBWKQE335XD5DLXJ62MYDSYPQKFPHHX4M",
+        "seat": "GA-01",
+        "status": {
+          "tag": "Valid"
+        },
+        "valid_from": "1798471776",
+        "valid_until": "1799076576"
+      },
+      "vip": {
+        "event_id": "3430394108907370928",
+        "face_value": "1000000000",
+        "owner": "GBPT2AW7ZV5R2X2NPACUXHOAJB4WUH7EJJOO7HHKPNCWP4BG7OSITBVE",
+        "seat": "VIP-01",
+        "status": {
+          "tag": "Valid"
+        },
+        "valid_from": "1798471776",
+        "valid_until": "1799076576"
+      }
+    },
+    "validity": {
+      "ga": true,
+      "vip": true
+    },
+    "withdrawn": false,
+    "receipt": null,
+    "balances": {
+      "buyer": {
+        "sac": "10000000",
+        "native": {
+          "address": "GAF2XBVGKSLDF4CR256IWHUMBWKQE335XD5DLXJ62MYDSYPQKFPHHX4M",
+          "balanceStroops": "10000000",
+          "spendableStroops": "0",
+          "reserveStroops": "10000000",
+          "sequence": "27872714253402112"
+        }
+      },
+      "upgrader": {
+        "sac": "1010000000",
+        "native": {
+          "address": "GDHH3WJ2RPVRI6OX3SU5A75RQUWTXU5T4M3V5ORQGPT2U3WKLHZPBE5J",
+          "balanceStroops": "1010000000",
+          "spendableStroops": "1000000000",
+          "reserveStroops": "10000000",
+          "sequence": "27872714253402112"
+        }
+      },
+      "seller": {
+        "sac": "10000000",
+        "native": {
+          "address": "GBPT2AW7ZV5R2X2NPACUXHOAJB4WUH7EJJOO7HHKPNCWP4BG7OSITBVE",
+          "balanceStroops": "10000000",
+          "spendableStroops": "0",
+          "reserveStroops": "10000000",
+          "sequence": "27872714253402112"
+        }
+      },
+      "organizer": {
+        "sac": "10000000",
+        "native": {
+          "address": "GBLCPCD2U2OFZFPQLH75MTEISE5WMWPPAXSXQJIHRZXBKHE233PTI5EO",
+          "balanceStroops": "10000000",
+          "spendableStroops": "0",
+          "reserveStroops": "10000000",
+          "sequence": "27872714253402112"
+        }
+      }
+    },
+    "readLedgers": {
+      "ga": 6489648,
+      "vip": 6489648,
+      "withdrawn": 6489648,
+      "receipt": 6489648
+    }
+  },
+  "checks": {},
+  "notes": [
+    "After sell_ga the upgrader has no admission pass; the coordinator withholds the second sale through the hold deadline.",
+    "After natural expiry VIP returned only to the original seller; the held purchase was refused. The upgrader ended with no GA or VIP."
+  ],
+  "exclusions": [],
+  "verdict": "pass"
+}

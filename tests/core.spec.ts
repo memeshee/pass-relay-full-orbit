@@ -52,7 +52,19 @@ async function approveAndSettle(page: Page): Promise<{ hash: string; event: stri
   }
   await page.getByRole('button', { name: /Exchange now/ }).waitFor({ timeout: 30_000 });
   await page.getByRole('button', { name: /Exchange now/ }).click();
-  await page.getByRole('heading', { name: 'VIP is yours.' }).waitFor({ timeout: 180_000 });
+  const settled = page.getByRole('heading', { name: 'VIP is yours.' });
+  const unknown = page.getByRole('heading', { name: 'We can’t confirm the exchange yet.' });
+  await Promise.race([settled.waitFor({ timeout: 120_000 }), unknown.waitFor({ timeout: 120_000 })]);
+  if (!(await settled.isVisible())) {
+    const hashText = await page.locator('.hash-line code').first().innerText().catch(() => 'unknown hash');
+    for (let attempt = 1; attempt <= 8 && !(await settled.isVisible()); attempt += 1) {
+      (observed.misses as string[]).push(`settlement ${hashText} was unconfirmed; read-only status check ${attempt}`);
+      writeObserved();
+      await page.getByRole('button', { name: 'Check status' }).click();
+      await page.waitForTimeout(3_000);
+    }
+  }
+  if (!(await settled.isVisible())) throw new Error('Settlement did not confirm after read-only status checks.');
   const href = await page.getByRole('link', { name: 'View transaction' }).getAttribute('href');
   const hash = href?.match(/\/tx\/([0-9a-f]{64})/)?.[1];
   if (!hash) throw new Error('Settled page did not expose a transaction hash.');
