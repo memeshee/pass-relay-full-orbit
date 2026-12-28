@@ -4,8 +4,7 @@
 //! It has no admin, no minting power and no per-leg public entry points.
 
 use shared::policy::{
-    extend_instance, extend_key, is_sac, is_wasm, quote, require_testnet, PolicyError,
-    REGISTRY_HASH,
+    extend_instance, extend_key, is_wasm, quote, require_testnet, PolicyError, REGISTRY_HASH,
 };
 use shared::{Case, Deal, OfficeClient, Receipt, RegistryClient, TicketStatus};
 use soroban_sdk::{contract, contracterror, contractimpl, contracttype, token, Address, Env};
@@ -78,11 +77,6 @@ impl Relay {
         require_testnet(&env).expect("testnet only");
         let hash = soroban_sdk::BytesN::from_array(&env, &REGISTRY_HASH);
         assert!(is_wasm(&registry, &hash), "wrong registry code");
-        assert!(
-            matches!(office.executable(), Some(soroban_sdk::Executable::Wasm(_))),
-            "office must be a wasm contract"
-        );
-        assert!(is_sac(&asset), "asset must be a Stellar Asset Contract");
         let office_client = OfficeClient::new(&env, &office);
         assert!(
             office_client.registry() == registry,
