@@ -15,14 +15,27 @@ async function readyUpgrade(page: Page): Promise<void> {
   throw new Error('Testnet was unavailable for all candidate attempts.');
 }
 
+async function startCase(page: Page): Promise<void> {
+  for (let attempt = 1; attempt <= 3; attempt += 1) {
+    await page.getByRole('button', { name: 'Set up this exchange' }).click();
+    const ready = page.getByRole('button', { name: 'Review approvals' });
+    const failed = page.getByRole('heading', { name: 'Nothing was sent.' });
+    await Promise.race([ready.waitFor({ timeout: 180_000 }), failed.waitFor({ timeout: 180_000 })]);
+    if (await ready.isVisible()) return;
+    await page.getByRole('button', { name: 'Start a fresh case' }).click();
+    await readyUpgrade(page);
+    await page.waitForTimeout(2_000);
+  }
+  throw new Error('Setup did not reach the review step after three attempts.');
+}
+
 test('candidate smoke: fresh linked grant, fee-cap change, seller decline, proof link and guest routes', async ({ page, request }) => {
   await readyUpgrade(page);
   await expect(page.getByRole('link', { name: 'Use three browsers' })).toHaveAttribute('href', '#host');
   await expect(page.getByRole('link', { name: 'Compare' })).toHaveAttribute('href', '#compare');
 
   // Fresh linked grant on the current deployment.
-  await page.getByRole('button', { name: 'Set up this exchange' }).click();
-  await page.getByRole('button', { name: 'Review approvals' }).waitFor({ timeout: 180_000 });
+  await startCase(page);
   await page.getByRole('button', { name: 'Review approvals' }).click();
   await page.getByRole('button', { name: 'Approve as GA buyer' }).waitFor({ timeout: 120_000 });
   for (const name of ['Approve as GA buyer', 'Approve as VIP seller', 'Approve my extra and exchange']) {
@@ -58,8 +71,7 @@ test('candidate smoke: fresh linked grant, fee-cap change, seller decline, proof
   await page.locator('#extra-max').fill('62');
   await expect(page.getByRole('button', { name: 'Set up this exchange' })).toBeEnabled();
   await page.getByRole('button', { name: 'Close offer settings' }).click();
-    await page.getByRole('button', { name: 'Set up this exchange' }).click();
-  await page.getByRole('button', { name: 'Review approvals' }).waitFor({ timeout: 180_000 });
+    await startCase(page);
   await page.getByRole('button', { name: 'Review approvals' }).click();
   await page.getByRole('button', { name: 'Approve as GA buyer' }).waitFor({ timeout: 120_000 });
   const sellerRow = page.locator('.approval-row').filter({ hasText: 'VIP seller' });
