@@ -29,6 +29,7 @@ export class Session {
   private preparedWithdrawal?: PreparedWithdrawal;
   private readonly signed = new Map<Role, xdr.SorobanAuthorizationEntry>();
   private readonly roleKeys = new Map<Role, Keypair>();
+  private pendingKind: 'settlement' | 'withdrawal' | null = null;
 
   constructor(
     private readonly backend: SessionBackend,
@@ -184,6 +185,7 @@ export class Session {
     if (!prepared) throw new SessionError('No prepared exchange was found.');
     const signed = ['buyer', 'upgrader', 'seller'].map((role) => this.signed.get(role as Role)).filter(Boolean) as xdr.SorobanAuthorizationEntry[];
     if (signed.length !== 3) throw new SessionError('An approval is missing.');
+    this.pendingKind = 'settlement';
     try {
       const outcome = await this.backend.finalizeSettlement(prepared, signed, actors.host, (hash) => {
         this.dispatch({ type: 'sending', hash });
@@ -218,6 +220,7 @@ export class Session {
       });
       if (!entry) throw new SessionError('The seller authorization request was missing.');
       const signed = await signRoleEntry(entry, actors.seller, (this.state.endLedger ?? (await this.backend.latestLedger()) + 60), actors.seller.publicKey());
+      this.pendingKind = 'withdrawal';
       const outcome = await this.backend.finalizeWithdrawal(prepared, [signed], actors.expense, (hash) => {
         this.dispatch({ type: 'withdrawing', hash });
       });
@@ -242,7 +245,8 @@ export class Session {
       const result = await this.backend.lookup(hash);
       if (result.status === 'SUCCESS') {
         const current = this.issued ? await this.backend.readState(this.issued) : undefined;
-        if (current?.withdrawn && this.state.phase === 'withdrawing') {
+        const withdrawalSucceeded = this.pendingKind === 'withdrawal' || (this.state.phase === 'withdrawing' && current?.withdrawn === true);
+        if (withdrawalSucceeded) {
           this.dispatch({ type: 'withdrawn', current, hash, ledger: result.ledger });
         } else {
           this.dispatch({ type: 'confirmed', ledger: result.ledger, feeCharged: result.feeCharged, current });

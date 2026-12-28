@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { SessionSnapshot } from '../domain/state';
 import type { IssuedCase } from '../stellar/issue';
 import { formatAmount } from '../domain/amount';
@@ -13,6 +14,17 @@ interface OutcomeProps {
 
 export function Outcome({ snapshot, issued, onCheckStatus, onRefresh, onReset, busy }: OutcomeProps) {
   const { phase, hash, current, error } = snapshot;
+  const [copyState, setCopyState] = useState<'idle' | 'copied' | 'manual'>('idle');
+  const copyReceipt = async () => {
+    if (!hash) return;
+    const url = `${window.location.origin}${window.location.pathname}#proof/${hash}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopyState('copied');
+    } catch {
+      setCopyState('manual');
+    }
+  };
   const txUrl = hash ? `https://stellar.expert/explorer/testnet/tx/${hash}` : undefined;
   if (phase === 'settled') {
     return (
@@ -41,8 +53,11 @@ export function Outcome({ snapshot, issued, onCheckStatus, onRefresh, onReset, b
         <div className="button-row">
           <button type="button" className="primary-button" onClick={onRefresh} disabled={busy}>Check my pass</button>
           {txUrl && <a className="secondary-link" href={txUrl} target="_blank" rel="noreferrer">View transaction</a>}
+          <button type="button" className="text-button" onClick={() => void copyReceipt()}>Copy public receipt</button>
           <button type="button" className="text-button" onClick={onReset} disabled={busy}>Start a fresh case</button>
         </div>
+        {copyState === 'copied' && <p className="fine-print" role="status">Public receipt link copied.</p>}
+        {copyState === 'manual' && hash && <p className="fine-print" role="status">Copy this public receipt link: <code>{`${window.location.origin}${window.location.pathname}#proof/${hash}`}</code></p>}
         {txUrl && <p className="hash-line">Public receipt: <code>{txUrl}</code></p>}
       </section>
     );
