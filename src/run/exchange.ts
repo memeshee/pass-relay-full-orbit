@@ -30,6 +30,7 @@ export interface Specs {
   relay: Spec;
   registry: Spec;
   sac: Spec;
+  desk?: Spec;
 }
 
 export interface PreparedSettlement {
