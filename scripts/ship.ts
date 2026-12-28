@@ -17,11 +17,13 @@ function main(): void {
     env: { ...process.env, CI: '1' },
     maxBuffer: 8 * 1024 * 1024,
   });
-  const match = output.match(/https:\/\/[a-zA-Z0-9.-]+\.vercel\.app/);
-  if (!match) throw new Error(`Could not read the production URL from the deploy output:\n${output.slice(-800)}`);
+  const matches = output.match(/https:\/\/[a-zA-Z0-9.-]+\.vercel\.app/g) ?? [];
+  if (matches.length === 0) throw new Error(`Could not read the production URL from the deploy output:\n${output.slice(-800)}`);
+  // Prefer the short production alias; deployment-specific URLs may be protected by Vercel Authentication.
+  const liveUrl = [...matches].sort((a, b) => a.length - b.length)[0]!;
   mkdirSync('.out', { recursive: true });
-  writeFileSync('.out/live-url.txt', `${match[0]}\n`);
-  console.log(`Live deployment: ${match[0]} (source ${revision.slice(0, 7)})`);
+  writeFileSync('.out/live-url.txt', `${liveUrl}\n`);
+  console.log(`Live deployment: ${liveUrl} (source ${revision.slice(0, 7)})`);
 }
 
 main();
