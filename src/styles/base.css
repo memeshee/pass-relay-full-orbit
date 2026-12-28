@@ -131,3 +131,7 @@ code { font-family: var(--font-evidence); font-size: 0.82em; overflow-wrap: anyw
   .site-footer { padding-left: var(--step-4); padding-right: var(--step-4); }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; } }
+.status-notice { border-left: 3px solid var(--error); padding: var(--step-2) 0 var(--step-2) var(--step-4); margin: var(--step-4) 0; }
+.status-notice h2 { font-size: 1.35rem; margin-bottom: var(--step-2); }
+.status-notice p { font-size: 0.9rem; margin-bottom: var(--step-2); overflow-wrap: anywhere; }
+.status-notice .primary-button { margin-top: var(--step-2); }

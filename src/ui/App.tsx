@@ -15,6 +15,7 @@ import { Pass } from './Pass';
 import { Join, HostSeparate, type LoadedForHandoff } from './Join';
 import { Proof } from './Proof';
 import { Compare } from './Compare';
+import { StatusNotice } from './Status';
 import './../styles/compare.css';
 import './../styles/proof.css';
 import './../styles/pass.css';
@@ -134,12 +135,12 @@ export function App() {
     return (
       <main className="shell">
         <header className="site-header"><Brand /></header>
-        <section className="loading-state" role="alert">
+        <section className="loading-state" aria-label="Testnet unavailable">
           <p className="eyebrow">Testnet unavailable</p>
           <h1>We couldn’t open a new case.</h1>
-          <p>{loadError}</p>
-          <p className="fine-print">No pass was created or changed. Try again when Stellar Testnet is available. Past public evidence is still readable from its saved links.</p>
-          <button type="button" className="primary-button" onClick={() => window.location.reload()}>Try again</button>
+          <StatusNotice message={loadError} onRetry={() => window.location.reload()} />
+          <p className="fine-print">No pass was created or changed. Past public evidence is still readable from its saved links.</p>
+          <p><a href="#compare">Read the saved comparison</a></p>
         </section>
       </main>
     );
@@ -223,7 +224,7 @@ export function App() {
               onRefresh={() => void run(async () => { await session.refreshCurrent(); })}
               onReset={() => { setActionError(null); try { session.reset(); } catch (error) { setActionError(error instanceof Error ? error.message : 'Could not start a fresh case.'); } }}
             />
-            {actionError && <p className="error-text action-error" role="alert">{actionError}</p>}
+            {actionError && <div className="action-error"><StatusNotice message={actionError} /></div>}
           </div>
         </div>
         <section className="proof-strip" aria-label="Proof and context">
