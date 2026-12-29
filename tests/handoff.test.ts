@@ -12,9 +12,9 @@ let specs: Specs;
 beforeAll(async () => {
   const sac = await contract.Client.from({ contractId: manifest.asset.id, rpcUrl: manifest.rpcUrl, networkPassphrase: manifest.passphrase });
   specs = {
-    office: loadSpec(readFileSync('target/wasm32v1-none/release/office.wasm')),
-    relay: loadSpec(readFileSync('target/wasm32v1-none/release/relay.wasm')),
-    registry: loadSpec(readFileSync('vendor/tickie/registry.wasm')),
+    office: loadSpec(readFileSync('public/contracts/office.wasm')),
+    relay: loadSpec(readFileSync('public/contracts/relay.wasm')),
+    registry: loadSpec(readFileSync('public/contracts/registry.wasm')),
     sac: sac.spec,
   };
 });

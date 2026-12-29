@@ -7,10 +7,10 @@ import { controlGrants, type ControlSpecs } from '../src/run/controls';
 import type { NetworkManifest } from '../src/stellar/read';
 import type { DealArgs } from '../src/run/exchange';
 
-const office = loadSpec(readFileSync('target/wasm32v1-none/release/office.wasm'));
-const relay = loadSpec(readFileSync('target/wasm32v1-none/release/relay.wasm'));
-const registry = loadSpec(readFileSync('vendor/tickie/registry.wasm'));
-const desk = loadSpec(readFileSync('target/wasm32v1-none/release/desk.wasm'));
+const office = loadSpec(readFileSync('public/contracts/office.wasm'));
+const relay = loadSpec(readFileSync('public/contracts/relay.wasm'));
+const registry = loadSpec(readFileSync('public/contracts/registry.wasm'));
+const desk = loadSpec(readFileSync('public/contracts/desk.wasm'));
 let specs: ControlSpecs;
 
 beforeAll(async () => {
