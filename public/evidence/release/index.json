@@ -1,0 +1,298 @@
+{
+  "version": 1,
+  "stage": "release",
+  "createdAt": "2026-12-28T23:12:46.750Z",
+  "sourceRevision": "6af7a51",
+  "manifest": {
+    "version": 1,
+    "network": "testnet",
+    "passphrase": "Test SDF Network ; September 2015",
+    "rpcUrl": "https://soroban-testnet.stellar.org",
+    "horizonUrl": "https://horizon-testnet.stellar.org",
+    "protocol": 30,
+    "createdAt": "2026-12-28T14:54:15.541Z",
+    "createdLedger": 6489185,
+    "deployerPublicKey": "GATOUKLYECCWGUB2RAJO6SKGDFHJAOV4MYQVG7RC2TJVYVTWCUF76X3X",
+    "sourceRevision": "6312359b1c9b195c8c6666c538396b97b33aae35",
+    "registry": {
+      "id": "CCVKFN5YUBOZR72OEYHXAEKU56HNIQCX74N2K3IHVUUNDOPO5LOPI6TF",
+      "wasmSha256": "85e001a34f3f0acc8f93007a2e8945b26bedb5f19d0b3662b782ed9cb350acac",
+      "sourceTag": "v0.1.0_contracts_ticket_registry_ticket-registry_cli27.0.0",
+      "sourceCommit": "b3b70e9232c389edae47fe9b4f2abc15086f1f2b",
+      "license": "MIT"
+    },
+    "office": {
+      "id": "CAIJI6PKML2BYUXNV66CH43WP5QBXK3H4NUCUDDZWKBYXEJQSBKRD7FH",
+      "wasmSha256": "9dded9ddd45ba93bed9425fbf2c8ca88c1d38878d9c3021b9c57acda5c3e3f42"
+    },
+    "relay": {
+      "id": "CDQ7GT74S5H6TKNALSYRI4FGIA7EK7W6DGNGE3RZJMMASXV274EDSVZ4",
+      "wasmSha256": "37fe2aa0f91c984c02bb1cdddf363767efc64e8d26ab4382f2d0237a58640496"
+    },
+    "desk": {
+      "id": "CDGG5L4U2DJBBIVN6CMK3MUZDJ2YM6LBN7HIZYJQ4YDAQ3AUYLWHFOPG",
+      "wasmSha256": "a41bf4bd4d0af9f5f5d038014dd4ab439e8ea92524135010a182666b0f91937d"
+    },
+    "asset": {
+      "id": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+      "kind": "native-sac"
+    },
+    "configs": {
+      "officeRegistry": "CCVKFN5YUBOZR72OEYHXAEKU56HNIQCX74N2K3IHVUUNDOPO5LOPI6TF",
+      "relayOffice": "CAIJI6PKML2BYUXNV66CH43WP5QBXK3H4NUCUDDZWKBYXEJQSBKRD7FH",
+      "relayRegistry": "CCVKFN5YUBOZR72OEYHXAEKU56HNIQCX74N2K3IHVUUNDOPO5LOPI6TF",
+      "relayAsset": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"
+    },
+    "steps": [
+      {
+        "name": "upload:office",
+        "hash": "cf8dae7324596d9d1364378a6aeb7512a93fdc8a8e5c18b5173c99b37b102959",
+        "ledger": 6489187,
+        "feeCharged": "0"
+      },
+      {
+        "name": "deploy:office",
+        "hash": "1adc5e65999158b43c149fcdc612dc4c4a2473652d6aa7ebf8bb628760d864ab",
+        "ledger": 6489188,
+        "feeCharged": "0"
+      },
+      {
+        "name": "upload:registry",
+        "hash": "a01ab7f1a43654449c2ad2d511e676759c11446da8ec45cf24c7666f9749e286",
+        "ledger": 6489189,
+        "feeCharged": "0"
+      },
+      {
+        "name": "deploy:registry",
+        "hash": "63487a398894e3d3258b4fe3ed9d0f7573022e42a3324f73c75a8d68ee1877e6",
+        "ledger": 6489190,
+        "feeCharged": "0"
+      },
+      {
+        "name": "office:bind",
+        "hash": "9fba14d8ae64076d893a70988a6cd1783517e95dc1c4b817f32b6d55e13dfcac",
+        "ledger": 6489192,
+        "feeCharged": "0"
+      },
+      {
+        "name": "upload:relay",
+        "hash": "2cd0a8a649039b9201421d023210290e3818dcf9916cbcb1028f02a4fee0c7a8",
+        "ledger": 6489194,
+        "feeCharged": "0"
+      },
+      {
+        "name": "deploy:relay",
+        "hash": "216aa43f87a7423df9effc9d628033914051cd05fa9bf5677780fac344ab0627",
+        "ledger": 6489195,
+        "feeCharged": "0"
+      },
+      {
+        "name": "upload:desk",
+        "hash": "dd7e8a997a0e038a951ea4812058361806e55108701363c77f4207cbb75ea694",
+        "ledger": 6489197,
+        "feeCharged": "0"
+      },
+      {
+        "name": "deploy:desk",
+        "hash": "a9603b00f1078aae8ea82b419054c3a5ec438cec987b7063cd05b6bc09b6e060",
+        "ledger": 6489198,
+        "feeCharged": "0"
+      }
+    ]
+  },
+  "files": [
+    {
+      "id": "01",
+      "attempt": 1,
+      "path": "public/evidence/release/cases/01-1.json",
+      "sha256": "f78d6703c4e08eb5136fdd5a57cc740dc3a87b2148c41197171613b8f33df473",
+      "verdict": "pass"
+    },
+    {
+      "id": "02",
+      "attempt": 1,
+      "path": "public/evidence/release/cases/02-1.json",
+      "sha256": "451dc6f8b5caca2789e32c3b1891af49f802bfa6b02e848d42a6b54ea76ff10a",
+      "verdict": "pass"
+    },
+    {
+      "id": "03",
+      "attempt": 1,
+      "path": "public/evidence/release/cases/03-1.json",
+      "sha256": "a04456bd6b0c2c12318325ff3f2be044737d81b82e664e82fed3d07aa5a721a2",
+      "verdict": "pass"
+    },
+    {
+      "id": "04",
+      "attempt": 1,
+      "path": "public/evidence/release/cases/04-1.json",
+      "sha256": "b12b91a3b509ec6d91fa8e97a1aa7cd5f17ed7278e124d5da9f56928b2387740",
+      "verdict": "pass"
+    },
+    {
+      "id": "05",
+      "attempt": 1,
+      "path": "public/evidence/release/cases/05-1.json",
+      "sha256": "799f04ce48811cc13111b6c2444cc5d12666df9808acb74a6f3d266ed4b522ac",
+      "verdict": "pass"
+    },
+    {
+      "id": "06",
+      "attempt": 1,
+      "path": "public/evidence/release/cases/06-1.json",
+      "sha256": "9a720f221316da7773334ee1105eb3401ca57e70de0e7aaa36f8b200e8617540",
+      "verdict": "pass"
+    },
+    {
+      "id": "07",
+      "attempt": 1,
+      "path": "public/evidence/release/cases/07-1.json",
+      "sha256": "d4ec1a59d74e9275b359b8f05eb476280731de9db9f6de86aead580e1abb14c2",
+      "verdict": "pass"
+    },
+    {
+      "id": "08",
+      "attempt": 1,
+      "path": "public/evidence/release/cases/08-1.json",
+      "sha256": "38094c4d714975261aa3cac9268cd5a48b43bcd6f61b97ea2f4f89a0ab969522",
+      "verdict": "pass"
+    },
+    {
+      "id": "09",
+      "attempt": 1,
+      "path": "public/evidence/release/cases/09-1.json",
+      "sha256": "1153ce286757a7b1fc9b7860450cc2e52874f8ce303f8259736c56e00bac0908",
+      "verdict": "pass"
+    },
+    {
+      "id": "10",
+      "attempt": 1,
+      "path": "public/evidence/release/cases/10-1.json",
+      "sha256": "cf4d03dcf6479134b4fb7813a11be4639ffdb8927c1446e56cd18ae88bdcc7c0",
+      "verdict": "pass"
+    },
+    {
+      "id": "11",
+      "attempt": 1,
+      "path": "public/evidence/release/cases/11-1.json",
+      "sha256": "0a50fbf0e6fd403c000b8bc257c3481fe0f4e7854cd8c930e886222a5d659f75",
+      "verdict": "pass"
+    },
+    {
+      "id": "12",
+      "attempt": 1,
+      "path": "public/evidence/release/cases/12-1.json",
+      "sha256": "4a2ae9cd609e1287cb986f76a01b6857ccf9977e279ffd7834a76125ba0f563b",
+      "verdict": "pass"
+    },
+    {
+      "id": "13",
+      "attempt": 1,
+      "path": "public/evidence/release/cases/13-1.json",
+      "sha256": "670b7a64882ff2559dbc79488f9eb06c94a72daf1cdaf9975a4cf3ca6e00f32f",
+      "verdict": "pass"
+    },
+    {
+      "id": "14",
+      "attempt": 1,
+      "path": "public/evidence/release/cases/14-1.json",
+      "sha256": "cc8ab639605d7789f9010e9df3343c547b5b1082a009fcfdb00b36873ca16d12",
+      "verdict": "pass"
+    },
+    {
+      "id": "15",
+      "attempt": 1,
+      "path": "public/evidence/release/cases/15-1.json",
+      "sha256": "0eebb108c8d718160e34b55b4faf71158ff9ce16e8b3b20ae50486bd24561a01",
+      "verdict": "pass"
+    },
+    {
+      "id": "16",
+      "attempt": 1,
+      "path": "public/evidence/release/cases/16-1.json",
+      "sha256": "bdf658f54fb3eb60d92d70451054a4fa3776cbe3e5debb3b4cab333a11e67616",
+      "verdict": "pass"
+    },
+    {
+      "id": "17",
+      "attempt": 1,
+      "path": "public/evidence/release/cases/17-1.json",
+      "sha256": "8a02e8fe761aec4d58b1288f1968ae16185ca59995df608f9f3ecb3e7f2f056e",
+      "verdict": "pass"
+    },
+    {
+      "id": "18",
+      "attempt": 1,
+      "path": "public/evidence/release/cases/18-1.json",
+      "sha256": "3fc77d3302cf7088b9cfd3f6b4398f42c4a0f8ae5c9efeb859e5962b02ab40aa",
+      "verdict": "pass"
+    },
+    {
+      "id": "19",
+      "attempt": 1,
+      "path": "public/evidence/release/cases/19-1.json",
+      "sha256": "32f035085762897e852fe9f9b10e5d39623914c0d880ebcec3fad35d72932a40",
+      "verdict": "pass"
+    },
+    {
+      "id": "20",
+      "attempt": 1,
+      "path": "public/evidence/release/cases/20-1.json",
+      "sha256": "40d6678a5c87706de952a8ab59f288fa954f36e985b771ff8d532c8b30a47794",
+      "verdict": "pass"
+    },
+    {
+      "id": "21",
+      "attempt": 1,
+      "path": "public/evidence/release/cases/21-1.json",
+      "sha256": "4d8c6442aee1209f9b3ff0426545170ed2b76cce7449141874b25575b18b1956",
+      "verdict": "pass"
+    },
+    {
+      "id": "22",
+      "attempt": 1,
+      "path": "public/evidence/release/cases/22-1.json",
+      "sha256": "ac8dacb9439cb55e3b852ebe57d4918a1bf999422d2722879a5460974c85d215",
+      "verdict": "pass"
+    },
+    {
+      "id": "23",
+      "attempt": 1,
+      "path": "public/evidence/release/cases/23-1.json",
+      "sha256": "0dd9487bddef3e4439a0324e4c267760c4c1dfcfdfc4152aa001229c614a89ec",
+      "verdict": "pass"
+    },
+    {
+      "id": "24",
+      "attempt": 1,
+      "path": "public/evidence/release/cases/24-1.json",
+      "sha256": "7e2d2c4940ab019d6a6e29f4461b68b1382da49fef3d24c524a2efd17e702bf5",
+      "verdict": "pass"
+    },
+    {
+      "id": "25",
+      "attempt": 1,
+      "path": "public/evidence/release/cases/25-1.json",
+      "sha256": "379d12558cdd30427f8e556c4f624ff32690a3b5de677d42f5177267b968f21e",
+      "verdict": "pass"
+    },
+    {
+      "id": "26",
+      "attempt": 1,
+      "path": "public/evidence/release/cases/26-1.json",
+      "sha256": "a7ce558fe89ae9319537dc9523c84045222303eeff9b6e5abbb3b3f6538d6cf8",
+      "verdict": "pass"
+    },
+    {
+      "id": "27",
+      "attempt": 1,
+      "path": "public/evidence/release/cases/27-1.json",
+      "sha256": "11aef34177833d9450bba07cfd3d6ad709da76d4ba032b2eff17a18215a48cf6",
+      "verdict": "pass"
+    }
+  ],
+  "ui": {
+    "path": "public/evidence/release/ui.json",
+    "sha256": "b90c930fd30836e616cb3dd96d403cbe97d40f44bfa84075ebc835009c01d511"
+  }
+}

@@ -53,3 +53,30 @@ The 27 immutable cells are listed in `pnpm cases --plan`. Attempts, expected neg
 | 27 | Expired prepared envelope was refused; fresh signatures for the same unconsumed edition with unchanged prices settled once. |
 
 **Limits and trade-offs.** A hard reservation protects VIP during its bounded hold but gives the upgrader no admission pass by itself; it also temporarily moves the original VIP to the comparison Desk. The linked path never takes custody of user funds. All cases used fictional issuer passes and test XLM. The hosted browser run (`public/evidence/wave1/ui.json`) separately observed a linked success, 60-cap refusal, 62-cap success and withdrawal; transient setup failures and one unconfirmed settlement required user-visible retry/read-only status checks and are recorded there. No real organizer, waitlist overlap, price discovery, production custody or legal compliance is claimed.
+
+## Release recheck after Gate 2.5 fixes — 2026-12-28
+
+**Mode:** live Stellar Testnet on the same full deployment manifest, product revision `6af7a51` (`public/evidence/release/index.json`; 27 of 27 cells recorded, `pnpm verify:proof release` and `--offline` passed). The original `public/evidence/wave1/` records were preserved unchanged. The same 27-cell matrix was rerun; no test population was changed. Ledger range for this run was `6494914`–`6495107`.
+
+| Cell(s) | Observed outcome |
+|---|---|
+| 01, 16 | Buying VIP first was refused in simulation by the contract (`Error(Contract, #10)` / `#10` at the independent profile); no pass or sale funds moved. |
+| 02, 14, 17 | Two independent sales completed in order; after `sell_ga` the upgrader held no GA pass; final owners and balances matched the oracle. |
+| 03, 15, 18 | Hard reservation blocked withdrawal in simulation, then the GA sale and held VIP purchase completed. |
+| 04, 13, 19 | Linked settlement moved both existing passes in one transaction. 04 settled at ledger `6494914` (fee 1,361,500 stroops); 13 at `6495011` (fee 1,367,097); 19 at `6495066` (fee 1,365,584). Fees are decoded from the ledger transaction result and paid separately by the temporary host fee account. |
+| 05 | Sell GA first then seller withdraw: buyer kept GA, seller kept VIP, upgrader had no pass. |
+| 06 | Reserve → sell GA → seller withdrawal refused in simulation → held purchase succeeded. |
+| 07, 24 | Prepared linked envelopes were included and `FAILED` after real seller withdrawal (07, ledger `6494942`, fee 30,752) or a separate 0.01 test-XLM debit (24, ledger `6495107`, fee 30,751); sale tickets and balances did not move relative to the relevant before-state. |
+| 08 | Withdrawal after linked settlement was refused in simulation. |
+| 09 | The identical envelope was sent again; both step rows share one hash at ledger `6494958` (fee 1,361,500, applied once), and a fresh call on the consumed case was refused in simulation. |
+| 10 | Hold started at `6494966`; GA sold at `6494967`; withheld purchase after expiry was refused in simulation; VIP returned to seller at `6494987`; upgrader ended with neither pass. |
+| 11 | Submission response was ignored; read-only lookup by the recorded hash recovered one successful settlement. |
+| 12 | At 5% royalties, a 60 extra cap was refused in simulation; 62 was required. |
+| 20 | No buyer: client refused before signing or submission; issued state unchanged. |
+| 21, 22 | Resale-disabled and premature-window profiles were refused in simulation with state unchanged. |
+| 23 | Missing seller approval failed enforcement simulation (`Error(Auth, InvalidAction)`); no submission; upgrader kept GA. |
+| 25 | With a reciprocal downgrade preference, direct swap succeeded and was simpler than a three-party cash exchange. |
+| 26 | Sacrificial edition: old holder admission refused, new VIP holder admitted once, repeat refused. |
+| 27 | Expired prepared envelope was refused in simulation; fresh signatures for the same unconsumed edition with unchanged prices settled once. |
+
+**Verification tightening in this recheck.** Every recorded simulation rejection must now identify a contract/auth refusal; a transport or unrelated error is rejected by the oracle and cannot satisfy a negative step. Live verification re-reads every archived transaction hash and each final issuer state; offline verification recomputes digests and the independent accounting oracle. The release run repeats the same profile budgets and uses no new external price inputs. Residual limits are unchanged: Testnet RPC history is finite, automated protocol runs do not establish human demand, and the counterexample (a trusted operator already coordinating both legs) remains open.

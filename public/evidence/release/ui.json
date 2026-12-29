@@ -1,0 +1,37 @@
+{
+  "stage": "release",
+  "browser": "Chromium (Playwright)",
+  "viewport": {
+    "width": 1280,
+    "height": 900
+  },
+  "automatedQa": true,
+  "startedAt": "2026-12-28T23:09:40.010Z",
+  "cases": {
+    "linked": {
+      "hash": "4a984f905568dfbf0701aeff2d293dafac09e8edfd5a2d5426fc7e124c407dfc",
+      "event": "16638248967483564649",
+      "successful": true,
+      "durationMs": 26849
+    },
+    "feeCap60": {
+      "outcome": "client-stop",
+      "message": "The most you’ll add is 60. The two fees leave 38 from GA, so you need 62."
+    },
+    "feeCap62": {
+      "hash": "70f004b4d5e8c3c6672ff606183f186c67b03b158864a01e8a4a77c5d6c08ed9",
+      "event": "9240006118709616762",
+      "successful": true,
+      "durationMs": 33546
+    },
+    "withdrawal": {
+      "hash": "e99f7043dc3576ac72fd9bb8f64a9db966d20ec3618abe1b3439252ccb5abe57",
+      "outcome": "VIP was withdrawn. You still hold GA-01.",
+      "durationMs": 25990
+    }
+  },
+  "misses": [],
+  "origin": "https://pass-relay-full-orbit.vercel.app",
+  "deployedRevision": "6af7a51d3eb4cef15f3deb79904e55204aba2ab1",
+  "finishedAt": "2026-12-28T23:11:30.467Z"
+}
