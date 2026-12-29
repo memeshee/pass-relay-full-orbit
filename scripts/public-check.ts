@@ -177,7 +177,7 @@ async function onlineChecks(): Promise<void> {
     fail(`Live demo video is unavailable or not video/mp4 (status ${video.status}).`);
   }
   const subtitles = await fetchChecked(`${base}/demo/pass-relay-demo.srt`);
-  if (!String(subtitles.headers.get('content-type')).match(/text\/plain|application\/octet-stream/)) fail('Live demo subtitles have an unexpected content type.');
+  if (!String(subtitles.headers.get('content-type')).match(/text\/plain|application\/octet-stream|application\/x-subrip/)) fail('Live demo subtitles have an unexpected content type.');
 
   const readme = readFileSync('README.md', 'utf8');
   const links = extractLinks(readme);
