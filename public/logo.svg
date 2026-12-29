@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" width="1200" height="400" role="img" aria-labelledby="title desc">
+  <title id="title">Pass Relay logo</title>
+  <desc id="desc">A yellow ticket mark beside the words Pass Relay and the tagline: sell GA only if VIP becomes yours.</desc>
+  <g transform="translate(60 100)">
+    <rect width="200" height="200" rx="32" fill="#FFD35B"/>
+    <g transform="scale(8.3333)">
+      <path d="M2 9h9v13H2z M13 2h9v13h-9z" fill="#122825"/>
+      <circle cx="11" cy="15" r="2" fill="#FFD35B"/>
+      <circle cx="13" cy="9" r="2" fill="#FFD35B"/>
+    </g>
+  </g>
+  <text x="300" y="225" font-family="'Ubuntu Sans', 'Arial Narrow', Arial, sans-serif" font-weight="800" font-stretch="condensed" font-size="126" letter-spacing="-2" fill="#122825">PASS RELAY</text>
+  <text x="304" y="286" font-family="'Ubuntu Sans', Arial, sans-serif" font-weight="700" font-size="27" letter-spacing="2.2" fill="#0C5044">SELL GA ONLY IF VIP BECOMES YOURS</text>
+</svg>

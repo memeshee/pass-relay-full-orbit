@@ -2,7 +2,7 @@ import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statS
 import { join, relative } from 'node:path';
 
 const OUT = '.out/pass-relay-full-orbit';
-const ALLOWED_TOP = new Set(['index.html', 'assets', 'contracts', 'network.json', 'evidence', 'demo', 'revision.json', 'favicon.svg', 'favicon.png', 'apple-touch-icon.png']);
+const ALLOWED_TOP = new Set(['index.html', 'assets', 'contracts', 'network.json', 'evidence', 'demo', 'revision.json', 'logo.svg', 'logo.png', 'logo-square.svg', 'logo-square.png', 'favicon.svg', 'favicon.png', 'apple-touch-icon.png']);
 
 function walk(dir: string, base = dir): string[] {
   const out: string[] = [];
