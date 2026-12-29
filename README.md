@@ -10,6 +10,8 @@ A fictional sold-out festival counter for Stellar Testnet: a fan can use the sal
 
 **Observed on Stellar Testnet, 2026-12-28 UTC:** all 27 planned comparison cases were recorded and independently checked (`pnpm verify:proof wave1` passed live and offline). In the default case, a waiting buyer paid 40 test XLM, the upgrader added 60, and the VIP seller received 100; both original passes moved in one transaction. A linked exchange after seller withdrawal or a late shortfall was included and failed without moving sale assets relative to the relevant before-state. A 5% royalty profile refused a 60 cap and settled at 62 (seller 95, organizer 7). An independent 500/1475 price profile settled with the upgrader adding exactly 975.
 
+**Gate 2.5 hardening:** ledger-confirmed outcomes stay confirmed when a later issuer read fails; fresh results open a live `#case/<event>` proof instead of an unresolvable saved-proof link; eligibility comes from the issuer for the current holder; invalid or unavailable inputs disable setup; and the three-browser host must explicitly approve the exact upgrader terms before signing. The 27-case release recheck is recorded under [`public/evidence/release`](public/evidence/release/index.json).
+
 **Primary limitation:** this is a fictional issuer, fictional passes and free Testnet XLM. There is no venue organizer integration, real admission, human first-use study or operator cohort data. A central operator that already guarantees both legs at the same cost may not need this product. The saved evidence is dated Testnet history; it is not a production audit.
 
 ## Try it in 60 seconds
@@ -19,7 +21,7 @@ No login, wallet extension or secret is required.
 1. Open [the live counter](https://pass-relay-full-orbit.vercel.app). It opens on the priced example: VIP 100 − GA sale 40 = **you add 60**.
 2. Select **Change the offers**, choose **5% seller royalty**, and set **Maximum I’ll add** to `60`. The quote refuses and explains that the fees leave 38 from GA, so 62 is needed. The test budget stays 62; the cap is never raised automatically.
 3. Set the cap to `62` and see the fee split (seller 95, organizer 7). The **Set up this exchange** button creates fresh fictional Testnet accounts and two original passes; this takes roughly 40–60 seconds and needs working Testnet RPC/Friendbot. Each participant approves separately in one-tab mode, or use [three-browser mode](https://pass-relay-full-orbit.vercel.app/#host).
-4. Inspect [the saved comparison](https://pass-relay-full-orbit.vercel.app/#compare) or a [saved linked proof](https://pass-relay-full-orbit.vercel.app/#proof/a5c2af6740ca604b7e5bfd771a88b9d2044f73fa523ba14e515ac11eeb6d1682) without spending anything. The comparison includes a reciprocal-swap counterexample and the hold's temporary-custody trade-off.
+4. Inspect [the saved comparison](https://pass-relay-full-orbit.vercel.app/#compare) or a [saved linked proof](https://pass-relay-full-orbit.vercel.app/#proof/a5c2af6740ca604b7e5bfd771a88b9d2044f73fa523ba14e515ac11eeb6d1682) without spending anything. A fresh settled result also opens a live `#case/<event>` proof read from the current issuer and Relay contracts. The comparison includes a reciprocal-swap counterexample and the hold's temporary-custody trade-off.
 
 Testnet RPC and Friendbot occasionally return transient `Failed to fetch` errors. The app stops with a plain refusal, keeps any public transaction hash, and offers read-only **Check status** rather than sending a second transaction.
 
@@ -27,7 +29,7 @@ Testnet RPC and Friendbot occasionally return transient `Failed to fetch` errors
 
 **Initial user:** a GA holder at a sold-out independent weekend festival whose friends are in VIP, who can only afford the difference, and who has a buyer for their GA. **Initial customer:** the ticketing operator that controls issuance, transfer rules and a GA waitlist.
 
-Existing paths ask the fan to front another purchase before refunding the old ticket, find a reciprocal downgrade partner, or sell first and risk becoming stranded. A successful ordinary GA sale can leave the fan with no admission before a VIP sale completes. Pass Relay makes one closed exchange conditional on all three authorized outcomes: the buyer receives the existing GA, the upgrader receives the existing VIP, and the cash-only seller receives the agreed net. A simple reciprocal trade, spare inventory or an equivalent operator reservation can be better; the saved comparison includes those controls.
+Existing paths ask the fan to front another purchase before refunding the old ticket, find a reciprocal downgrade partner, or sell first and risk becoming stranded. A successful ordinary GA sale can leave the fan with no admission before a VIP sale completes. Pass Relay makes one closed exchange conditional on all three authorized outcomes: the buyer receives the existing GA, the upgrader receives the existing VIP, and the cash-only seller receives the agreed net. A simple reciprocal trade, spare inventory or an equivalent operator reservation can be better; the saved comparison includes those controls. Network fees are paid separately by the temporary host fee account, not deducted from a participant's consented sale amount.
 
 **Why now:** an open MIT ticket registry binary and Soroban contract authorization/payments make it possible to test linked ownership and settlement on the same Testnet. This is a new combination, not an invention of atomicity or ticket resale.
 
@@ -42,7 +44,7 @@ Existing paths ask the fan to front another purchase before refunding the old ti
 
 ![Who gives up what, and when the GA can leave](docs/exchange.svg)
 
-**Text equivalent:** The waiting buyer pays 40 test XLM; the upgrader adds 60 test XLM and authorizes only that extra; the VIP seller transfers VIP-01 and receives 100 net. Relay checks both existing rights and the issuer policy, then routes the four possible payment legs and transfers GA-01 and VIP-01 in one invocation. Before the commit the upgrader keeps GA-01. If the VIP seller withdraws first or any leg fails, nothing moves. The hard hold control temporarily moves VIP-01 to Desk and blocks withdrawal, but gives the upgrader no admission pass during the hold.
+**Text equivalent:** The waiting buyer pays 40 test XLM; the upgrader adds 60 test XLM and authorizes only that extra; the VIP seller transfers VIP-01 and receives 100 net. Relay checks both existing rights and the issuer policy, then routes the four possible payment legs and transfers GA-01 and VIP-01 in one invocation. Before the commit the upgrader keeps GA-01. In the 5% royalty profile the observed split is buyer 40 + upgrader 62 = seller 95 + organizer 7. If the VIP seller withdraws first (case 07) or any leg fails, the linked transaction fails and nothing moves; a confirmed withdrawal before a prepared linked envelope still leaves both passes and sale balances unchanged. The hard hold control temporarily moves VIP-01 to Desk and blocks withdrawal, but gives the upgrader no admission pass during the hold.
 
 ## Innovation and Stellar integration
 
@@ -76,11 +78,12 @@ pnpm test          # unit/invariant tests
 pnpm build         # typecheck + production bundle + revision record
 pnpm candidate     # pinned WASM parity, unit tests, guarded staging, local browser checks
 pnpm guard         # repository/evidence credential and forbidden-file boundary
-pnpm verify:proof wave1            # live re-read of saved Testnet evidence
-pnpm verify:proof wave1 --offline  # archived digest + independent accounting oracle
+pnpm verify:proof release            # live re-read of the 27-case release evidence
+pnpm verify:proof release --offline  # archived digest + independent accounting oracle
+pnpm verify:proof wave1              # original Wave 1 evidence, preserved
 ```
 
-Deployment and proof scripts (only if you intend to use Testnet): `pnpm deploy:testnet --full`, `pnpm spike`, `pnpm cases wave1`, `pnpm ship`. They require a clean tracked working tree for deployment/publishing and never store deployment keys. `pnpm stage --dry` is invoked as `pnpm run stage --dry` because pnpm has a built-in `stage` command.
+Deployment and proof scripts (only if you intend to use Testnet): `pnpm deploy:testnet --full`, `pnpm spike`, `pnpm cases release`, `pnpm ship`. They require a clean tracked working tree for deployment/publishing and never store deployment keys. `pnpm stage --dry` is invoked as `pnpm run stage --dry` because pnpm has a built-in `stage` command.
 
 ## Architecture
 
@@ -102,8 +105,8 @@ No application backend is required: the browser signs temporary Testnet keys in 
 ## Verification and evidence
 
 - [`docs/comparison.md`](docs/comparison.md) records the frozen method, observed outcomes, failures and trade-offs.
-- [`public/evidence/wave1/index.json`](public/evidence/wave1/index.json) lists 27 cases with SHA-256 digests; each case JSON contains raw before/after public ownership, balances and transaction steps. The independent oracle recomputes holder/balance outcomes without importing the app's quote code.
-- [`public/evidence/wave1/ui.json`](public/evidence/wave1/ui.json) records the hosted browser run, including transient setup misses.
+- [`public/evidence/release/index.json`](public/evidence/release/index.json) lists the 27-case post-review release recheck with SHA-256 digests; [`public/evidence/wave1/index.json`](public/evidence/wave1/index.json) preserves the original run. Each case JSON contains raw before/after public ownership, balances and transaction steps. The independent oracle recomputes holder/balance outcomes without importing the app's quote code.
+- [`public/evidence/wave1/ui.json`](public/evidence/wave1/ui.json) and `public/evidence/release/ui.json` record the hosted browser runs, including transient setup misses.
 - [`docs/validation.md`](docs/validation.md) states what is verified and what is unverified (zero human participants, zero operator data).
 - [`docs/safety.md`](docs/safety.md) describes authority, privacy, invariants and residual risks.
 - [`THIRD_PARTY.md`](THIRD_PARTY.md) lists reused software, licenses and attribution.

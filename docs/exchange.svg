@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 660" width="1120" height="660" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 720" width="1120" height="720" role="img" aria-labelledby="title desc">
   <title id="title">Pass Relay linked exchange: who gives up what, and when the GA can leave</title>
-  <desc id="desc">Three participants authorize one Relay call. The waiting buyer pays 40 test XLM, the upgrader adds 60 test XLM, and the VIP seller receives 100. Relay transfers the existing GA-01 and VIP-01 rights in the same transaction. Before settlement the upgrader keeps GA-01. A seller withdrawal or failed payment leaves both original passes and sale balances unchanged.</desc>
-  <rect width="1120" height="660" fill="#F5F2EA"/>
+  <desc id="desc">Three participants authorize one Relay call. The waiting buyer pays 40 test XLM, the upgrader adds 60 test XLM, and the VIP seller receives 100. Relay transfers the existing GA-01 and VIP-01 rights in the same transaction. Before settlement the upgrader keeps GA-01. A seller withdrawal or failed payment leaves both original passes and sale balances unchanged. The 5% royalty profile example is buyer 40 plus upgrader 62 equals seller 95 plus organizer 7. In failed case 07, a confirmed seller withdrawal precedes an included failed linked transaction and no pass or sale balance moves.</desc>
+  <rect width="1120" height="720" fill="#F5F2EA"/>
   <style>
     .t{font-family:'Public Sans',Arial,sans-serif;fill:#122825}.h{font-family:'Barlow Condensed',Arial,sans-serif;font-weight:700;fill:#122825}.m{font-family:'IBM Plex Mono',monospace;fill:#455E58}.box{fill:#FFFEF9;stroke:#122825;stroke-width:2}.actor{fill:#FFFEF9;stroke:#122825;stroke-width:2}.ga{fill:#0C5044}.vip{fill:#FFD35B}.relay{fill:#122825}.line{stroke:#122825;stroke-width:2;fill:none}.dash{stroke:#C6462C;stroke-width:2;stroke-dasharray:8 6;fill:none}.small{font-size:14px}.body{font-size:16px}.label{font-size:13px;letter-spacing:1px}.heading{font-size:34px}.sub{font-size:20px}
   </style>
@@ -49,5 +49,7 @@
   <text x="612" y="188" class="m small" text-anchor="end">commit boundary</text>
   <line x1="612" y1="126" x2="612" y2="456" class="dash"/>
   <text x="40" y="614" class="t body"><tspan class="h">Before commit:</tspan> upgrader keeps GA-01. <tspan class="h">After success:</tspan> buyer holds GA-01, upgrader holds VIP-01, seller has 100. <tspan class="h">If VIP is withdrawn first:</tspan> nothing moves.</text>
+  <text x="40" y="650" class="t small"><tspan class="h">5% royalty profile:</tspan> buyer 40 + upgrader 62 = seller 95 + organizer 7 (actual ledger case 13).</text>
+  <text x="40" y="678" class="t small"><tspan class="h">Failed case 07:</tspan> seller withdrawal confirmed first; prepared linked transaction included and FAILED; passes and sale balances unchanged.</text>
   <defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#122825"/></marker></defs>
 </svg>
