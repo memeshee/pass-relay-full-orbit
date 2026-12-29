@@ -135,6 +135,9 @@ code { font-family: var(--font-evidence); font-size: 0.82em; overflow-wrap: anyw
 .status-notice h2 { font-size: 1.35rem; margin-bottom: var(--step-2); }
 .status-notice p { font-size: 0.9rem; margin-bottom: var(--step-2); overflow-wrap: anywhere; }
 .status-notice .primary-button { margin-top: var(--step-2); }
+.join-panel > .field { margin-bottom: var(--step-4); }
+.join-panel > .primary-button { margin-top: var(--step-4); }
+.join-panel .host-consent { margin-top: var(--step-4); }
 .current-check code, .owner-grid code, .terms-list code, .hash-line code, .proof-page code, .status-line { overflow-wrap: anywhere; word-break: break-word; }
 .current-check p { overflow-wrap: anywhere; }
 @media (max-width: 879px) {
