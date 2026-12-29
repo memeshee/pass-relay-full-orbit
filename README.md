@@ -12,6 +12,8 @@ A fictional sold-out festival counter for Stellar Testnet: a fan can use the sal
 
 **Gate 2.5 hardening:** ledger-confirmed outcomes stay confirmed when a later issuer read fails; fresh results open a live `#case/<event>` proof instead of an unresolvable saved-proof link; eligibility comes from the issuer for the current holder; invalid or unavailable inputs disable setup; and the three-browser host must explicitly approve the exact upgrader terms before signing. The 27-case release recheck is recorded under [`public/evidence/release`](public/evidence/release/index.json).
 
+**Demo video:** [watch the 1:52 narrated walkthrough](https://pass-relay-full-orbit.vercel.app/demo/pass-relay-demo.mp4) (subtitles included; the product runs on the live app, with a saved release proof and the comparison).
+
 **Primary limitation:** this is a fictional issuer, fictional passes and free Testnet XLM. There is no venue organizer integration, real admission, human first-use study or operator cohort data. A central operator that already guarantees both legs at the same cost may not need this product. The saved evidence is dated Testnet history; it is not a production audit.
 
 ## Try it in 60 seconds

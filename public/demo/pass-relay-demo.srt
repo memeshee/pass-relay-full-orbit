@@ -1,0 +1,109 @@
+1
+00:00:00,100 --> 00:00:02,914
+You have a general admission pass.
+
+2
+00:00:02,863 --> 00:00:05,533
+Your friends are in VIP.
+
+3
+00:00:05,533 --> 00:00:09,752
+You can add sixty more, and someone wants to buy your GA.
+
+4
+00:00:09,752 --> 00:00:13,541
+How do you upgrade without ending up with no pass at all?
+
+5
+00:00:14,160 --> 00:00:19,227
+Sell your GA first, and the VIP seller can withdraw before you buy.
+
+6
+00:00:19,176 --> 00:00:22,224
+You are left outside with neither pass.
+
+7
+00:00:22,224 --> 00:00:25,752
+Buy VIP first, and you are forty short.
+
+8
+00:00:25,752 --> 00:00:29,332
+Selling first and buying first each leave a gap.
+
+9
+00:00:29,950 --> 00:00:32,268
+This is Pass Relay.
+
+10
+00:00:32,219 --> 00:00:35,018
+VIP costs one hundred.
+
+11
+00:00:35,018 --> 00:00:38,924
+Your GA sale covers forty, and you add sixty.
+
+12
+00:00:38,924 --> 00:00:42,649
+Your GA moves only if VIP becomes yours.
+
+13
+00:00:43,260 --> 00:00:46,491
+Now add a five percent seller royalty.
+
+14
+00:00:46,441 --> 00:00:51,923
+If you cap your extra at sixty, the page refuses and says you need
+sixty-two.
+
+15
+00:00:51,923 --> 00:00:59,045
+Raise the cap to sixty-two, and it shows where the money goes:
+ninety-five to the seller, seven to the organizer.
+
+16
+00:00:59,045 --> 00:01:01,805
+Your budget stays where you set it.
+
+17
+00:01:02,430 --> 00:01:06,520
+After an exchange, anyone can open the public record.
+
+18
+00:01:06,469 --> 00:01:13,449
+This release case shows who owns each pass now, what each account paid
+or received, and the ledger result with its fee.
+
+19
+00:01:13,449 --> 00:01:16,652
+You can check it without the original tab.
+
+20
+00:01:17,260 --> 00:01:24,540
+The saved comparison runs the same deal against selling first, buying
+first, an exclusive hold, and a direct swap.
+
+21
+00:01:24,490 --> 00:01:32,277
+Case seven is the interruption: the seller withdraws, the prepared
+exchange fails on the ledger, and both passes stay where they were.
+
+22
+00:01:32,880 --> 00:01:34,770
+Pass Relay.
+
+23
+00:01:34,720 --> 00:01:38,509
+Sell your GA only if VIP becomes yours.
+
+24
+00:01:38,509 --> 00:01:43,639
+Live on Stellar's test network at pass relay full orbit dot vercel dot
+app.
+
+25
+00:01:43,639 --> 00:01:47,936
+Source on GitHub at memeshee slash pass relay full orbit.
+
+26
+00:01:47,936 --> 00:01:51,178
+Fictional passes and test coins only.

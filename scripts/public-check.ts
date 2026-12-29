@@ -115,6 +115,8 @@ async function localChecks(): Promise<void> {
   if (!release.ui) fail('Release index does not include the hosted browser run digest.');
   if (!existsSync(release.ui.path)) fail(`Release browser record is missing: ${release.ui.path}`);
   if (sha256(readFileSync(release.ui.path)) !== release.ui.sha256) fail('Release browser record digest mismatch.');
+  if (!existsSync('public/demo/pass-relay-demo.mp4')) fail('Demo video is missing: public/demo/pass-relay-demo.mp4');
+  if (!existsSync('public/demo/pass-relay-demo.srt')) fail('Demo subtitles are missing: public/demo/pass-relay-demo.srt');
 
   try {
     execFileSync('git', ['cat-file', '-e', `${release.sourceRevision}^{commit}`], { stdio: 'ignore' });
@@ -170,6 +172,12 @@ async function onlineChecks(): Promise<void> {
   const home = await fetchChecked(`${base}/`);
   const html = await home.text();
   if (!/<div id="root">/.test(html)) fail('Live home page does not contain the application mount point.');
+  const video = await fetch(`${base}/demo/pass-relay-demo.mp4`, { method: 'HEAD' });
+  if (video.status !== 200 || !String(video.headers.get('content-type')).includes('video/mp4')) {
+    fail(`Live demo video is unavailable or not video/mp4 (status ${video.status}).`);
+  }
+  const subtitles = await fetchChecked(`${base}/demo/pass-relay-demo.srt`);
+  if (!String(subtitles.headers.get('content-type')).match(/text\/plain|application\/octet-stream/)) fail('Live demo subtitles have an unexpected content type.');
 
   const readme = readFileSync('README.md', 'utf8');
   const links = extractLinks(readme);
